@@ -167,7 +167,7 @@ export const DiagnosticVideoOrganicStep: React.FC<DiagnosticVideoOrganicStepProp
         />
 
         {/* LAYER 5: Хромированная звезда + индикатор REC + глянцевая капля */}
-        <ChromeY2KStar prefix="hhc-v6" x={372} y={108} scale={0.96} baseRotate={-8} />
+        <ChromeY2KStar prefix="hhc-v6" x={374} y={168} scale={0.86} baseRotate={-8} />
         <GlossyBlackDrop prefix="hhc-v6" x={238} y={456} scale={0.62} rotate={-20} />
       </svg>
 
@@ -191,12 +191,14 @@ export const DiagnosticVideoOrganicStep: React.FC<DiagnosticVideoOrganicStepProp
             </span>
           </div>
 
-          <h1 className="font-display mt-2.5 text-[46px] leading-[0.86] uppercase text-[#F7F0F2] sm:text-[50px]">
+          <h1 className="font-display mt-2.5 text-[46px] leading-[0.86] uppercase text-[#F7F0F2] [text-shadow:0_2px_12px_rgba(8,8,8,0.75)] sm:text-[50px]">
             ГОТОВА
             <br />
-            <span className="text-[#F72585]">НАЧАТЬ?</span>
+            <span className="mt-1 inline-block rounded-[14px] bg-[#080808] px-3 py-1 text-[#F72585] shadow-[0_6px_18px_rgba(8,8,8,0.45)] [text-shadow:none]">
+              НАЧАТЬ?
+            </span>
           </h1>
-          <p className="mt-2 text-[13px] font-semibold leading-snug text-[#F5DDE7]/90">
+          <p className="mt-2.5 rounded-2xl bg-[#080808]/78 px-3 py-2 text-[12.5px] font-semibold leading-snug text-[#F7F0F2]">
             Отправь короткое видео (30–60 сек), чтобы куратор {curatorName} точнее настроил твой
             12-недельный маршрут.
           </p>

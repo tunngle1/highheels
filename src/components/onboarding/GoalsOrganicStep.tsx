@@ -237,7 +237,7 @@ export const GoalsOrganicStep: React.FC<GoalsOrganicStepProps> = ({
           <p className="mt-2 text-[14px] font-bold leading-snug text-[#080808]">
             <span>Что для тебя важно в этом сезоне?</span>
             {selectedGoals.length > 0 && (
-              <span className="ml-2 font-mono text-xs font-extrabold text-[#F72585] tabular-nums">
+              <span className="ml-2 inline-flex items-center rounded-full bg-[#080808] px-2 py-0.5 font-mono text-[11px] font-extrabold text-[#F7F0F2] tabular-nums">
                 · {selectedGoals.length}
               </span>
             )}

@@ -199,7 +199,7 @@ export const LevelOrganicStep: React.FC<LevelOrganicStepProps> = ({
         )}
 
         {/* LAYER 4: Хромированная Y2K-звезда и чёрная глянцевая капля */}
-        <ChromeY2KStar prefix="hhc-l4" x={238} y={246} scale={0.94} baseRotate={-10} />
+        <ChromeY2KStar prefix="hhc-l4" x={262} y={268} scale={0.8} baseRotate={-10} />
         <GlossyBlackDrop prefix="hhc-l4" x={392} y={392} scale={0.68} rotate={18} />
       </svg>
 
@@ -227,17 +227,17 @@ export const LevelOrganicStep: React.FC<LevelOrganicStepProps> = ({
               className="space-y-3.5"
             >
               <div className="max-w-[235px]">
-                <p className="font-mono text-[10.5px] font-extrabold tracking-[0.14em] text-[#F5DDE7] uppercase">
+                <p className="font-mono text-[10.5px] font-extrabold tracking-[0.14em] text-[#F7F0F2] uppercase [text-shadow:0_2px_12px_rgba(8,8,8,0.65)]">
                   УРОВЕНЬ {evaluation.calculated_level} ИЗ 3 · АВТОРАСЧЁТ
                 </p>
-                <h1 className="font-display mt-1.5 text-[38px] leading-[0.86] uppercase text-[#F7F0F2] sm:text-[42px]">
+                <h1 className="font-display mt-1.5 text-[38px] leading-[0.86] uppercase text-[#F7F0F2] [text-shadow:0_2px_12px_rgba(8,8,8,0.65)] sm:text-[42px]">
                   ТВОЙ УРОВЕНЬ —
                   <br />
-                  <span className="text-[#F72585]">
+                  <span className="mt-1 inline-block rounded-[14px] bg-[#080808] px-3 py-1 text-[#F72585] shadow-[0_6px_18px_rgba(8,8,8,0.45)] [text-shadow:none]">
                     {DANCER_LEVELS[evaluation.calculated_level].name}
                   </span>
                 </h1>
-                <p className="mt-1.5 text-[11.5px] font-bold text-[#F5DDE7]/85">
+                <p className="mt-1.5 text-[11.5px] font-bold text-[#F7F0F2] [text-shadow:0_1px_8px_rgba(8,8,8,0.75)]">
                   {showcaseVisual.motto}
                 </p>
               </div>
@@ -357,15 +357,17 @@ export const LevelOrganicStep: React.FC<LevelOrganicStepProps> = ({
               className="space-y-3"
             >
               <div>
-                <p className="font-mono text-[10.5px] font-extrabold tracking-[0.14em] text-[#F5DDE7] uppercase">
+                <p className="font-mono text-[10.5px] font-extrabold tracking-[0.14em] text-[#F7F0F2] uppercase [text-shadow:0_2px_12px_rgba(8,8,8,0.65)]">
                   РУЧНОЙ ВЫБОР УРОВНЯ
                 </p>
-                <h1 className="font-display mt-1 text-[38px] leading-[0.86] uppercase text-[#F7F0F2]">
+                <h1 className="font-display mt-1 text-[38px] leading-[0.86] uppercase text-[#F7F0F2] [text-shadow:0_2px_12px_rgba(8,8,8,0.65)]">
                   ВЫБЕРИ СВОЙ
                   <br />
-                  <span className="text-[#F72585]">УРОВЕНЬ</span>
+                  <span className="mt-1 inline-block rounded-[14px] bg-[#080808] px-3 py-1 text-[#F72585] shadow-[0_6px_18px_rgba(8,8,8,0.45)] [text-shadow:none]">
+                    УРОВЕНЬ
+                  </span>
                 </h1>
-                <p className="mt-1.5 text-xs font-semibold leading-snug text-[#F5DDE7]/85">
+                <p className="mt-1.5 text-xs font-semibold leading-snug text-[#F7F0F2] [text-shadow:0_1px_8px_rgba(8,8,8,0.75)]">
                   Можешь выбрать любой из трёх уровней. Результат алгоритма сохранится для куратора,
                   а программа сразу подстроится под твой выбор.
                 </p>

@@ -192,7 +192,7 @@ export const Goal12WeeksOrganicStep: React.FC<Goal12WeeksOrganicStepProps> = ({
           <p className="font-mono text-[10.5px] font-extrabold tracking-[0.12em] text-[#080808] uppercase">
             12 НЕДЕЛЬ · УР. {activeLevel} ({DANCER_LEVELS[activeLevel].label})
           </p>
-          <h1 className="font-display mt-1 text-[38px] leading-[0.86] tracking-[-0.015em] uppercase text-[#F7F0F2] sm:text-[42px]">
+          <h1 className="font-display mt-1 text-[38px] leading-[0.86] tracking-[-0.015em] uppercase text-[#F7F0F2] [text-shadow:0_2px_10px_rgba(8,8,8,0.28)] sm:text-[42px]">
             ТВОЯ ЦЕЛЬ
             <br />
             НА 12 НЕДЕЛЬ
