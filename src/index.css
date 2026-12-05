@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+@theme {
+  --color-club-bg: #F7F3F2;
+  --color-club-surface: #FFFFFF;
+  --color-club-dark: #111111;
+  --color-club-text: #111111;
+  --color-club-muted: #777174;
+  --color-club-pink: #F4A6C8;
+  --color-club-hot: #F20A83;
+  --color-club-red: #F04432;
+  --color-club-lilac: #C7B5D9;
+  --color-club-border: #E7DFE2;
+  --color-club-success: #3D8B68;
+  --color-club-error: #D94343;
+
+  --font-display: "Anton", "Oswald", Impact, "Arial Narrow", sans-serif;
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --shadow-card: 0 6px 24px rgba(17, 17, 17, 0.08);
+  --shadow-floating: 0 10px 32px rgba(17, 17, 17, 0.16);
+}
+
+:root {
+  color-scheme: light;
+  --bg-canvas: #F7F3F2;
+  --surface-card: #FFFFFF;
+  --surface-noir: #111111;
+  --accent-hot: #F20A83;
+  --accent-pink: #F4A6C8;
+  --accent-red: #F04432;
+  --accent-lilac: #C7B5D9;
+}
+
+html,
+body {
+  background-color: #F7F3F2;
+  color: #111111;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.font-label {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.shadow-club-card {
+  box-shadow: 0 6px 24px rgba(17, 17, 17, 0.08);
+}
+
+.shadow-club-floating {
+  box-shadow: 0 10px 32px rgba(17, 17, 17, 0.16);
+}
+
+.editorial-grain {
+  background-image: radial-gradient(rgba(17, 17, 17, 0.08) 1px, transparent 0);
+  background-size: 12px 12px;
+}
+
+.editorial-grain-light {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 0);
+  background-size: 14px 14px;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* Custom horizontal scrollbars hidden cleanly */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Range slider editorial styling */
+input[type="range"].club-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: #E7DFE2;
+  outline: none;
+}
+
+input[type="range"].club-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #111111;
+  border: 3px solid #F20A83;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].club-slider::-webkit-slider-thumb:active {
+  transform: scale(1.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

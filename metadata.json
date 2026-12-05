@@ -1,0 +1,8 @@
+{
+  "name": "HIGH HEELS CLUB — Онлайн-клуб и персональный маршрут",
+  "description": "Telegram Mini App закрытого онлайн-клуба High Heels Кристины с персональными 12-недельными маршрутами, 18 уроками и сопровождением куратора.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

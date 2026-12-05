@@ -1,0 +1,1038 @@
+import { useCallback, useEffect, useState } from 'react';
+import { ensureMemberSession, fetchMemberAssessment } from '../api/levelApi';
+import {
+  DEMO_CURATOR_MESSAGES,
+  DEMO_EXISTING_USER,
+  DEMO_INITIAL_SUBMISSIONS,
+  DEMO_NOTIFICATIONS,
+  INITIAL_COMMUNITY_POSTS,
+} from '../data/clubContent';
+import { LESSON_MAP } from '../data/lessons';
+import {
+  buildDancerLevelAssessment,
+  DANCER_LEVELS,
+  evaluateDancerLevel,
+  skillRecordToAssessmentInputs,
+} from '../engine/levelEngine';
+import { generatePersonalRoute } from '../engine/routeEngine';
+import {
+  CuratorRouteOverride,
+  DancerLevelAssessment,
+  DifficultyLevel,
+  DirectionId,
+  LevelChangeHistoryEntry,
+  LevelChangeSource,
+  MemberState,
+  OnboardingData,
+  PracticeSubmission,
+  SkillId,
+  SubscriptionStatus,
+  TelegramUserProfile,
+} from '../types/club';
+
+const STORAGE_PREFIX = 'hhc_miniapp_state_v1_';
+const ACTIVE_USER_KEY = 'hhc_miniapp_active_tg_id';
+
+declare global {
+  interface Window {
+    Telegram?: {
+      WebApp?: {
+        ready: () => void;
+        expand: () => void;
+        setHeaderColor?: (color: string) => void;
+        setBackgroundColor?: (color: string) => void;
+        initDataUnsafe?: {
+          user?: {
+            id: number;
+            first_name: string;
+            last_name?: string;
+            username?: string;
+          };
+        };
+      };
+    };
+  }
+}
+
+export function getTelegramDetectedUser(): TelegramUserProfile | null {
+  if (typeof window === 'undefined') return null;
+  const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+  if (!tgUser) return null;
+
+  return {
+    telegramId: `tg_${tgUser.id}`,
+    username: tgUser.username ? `@${tgUser.username}` : `@member_${tgUser.id}`,
+    firstName: tgUser.first_name || 'Участница',
+    lastName: tgUser.last_name || '',
+    cohortNumber: 58,
+    cohortTotal: 150,
+    launchDateLabel: '20 декабря 2026',
+    subscriptionStatus: 'active',
+    subscriptionValidUntil: '20 марта 2027',
+    curatorName: 'Алина Соколова',
+    curatorHandle: '@alina_curator',
+    curatorChatLink: 'https://t.me/highheelsclub_curator',
+    communityChatLink: 'https://t.me/highheelsclub_cohort1',
+  };
+}
+
+function createFallbackAssessment(
+  scores: Record<SkillId, number>,
+  selectedLevel?: DifficultyLevel,
+  updatedAtIso?: string
+): DancerLevelAssessment {
+  const evalRes = evaluateDancerLevel(skillRecordToAssessmentInputs(scores));
+  if (evalRes.valid) {
+    return buildDancerLevelAssessment(evalRes, selectedLevel, updatedAtIso);
+  }
+  const fallbackEval = evaluateDancerLevel({
+    skill_technique: 3,
+    skill_musicality: 5,
+    skill_plasticity: 4,
+    skill_strength: 3,
+    skill_emotions: 5,
+    skill_improvisation: 4,
+  });
+  if (!fallbackEval.valid) {
+    throw new Error('Unexpected fallback evaluation failure');
+  }
+  return buildDancerLevelAssessment(fallbackEval, selectedLevel, updatedAtIso);
+}
+
+function buildDemoReturningState(): MemberState {
+  const initialScores: Record<SkillId, number> = {
+    technique: 3,
+    musicality: 6,
+    plasticity: 5,
+    strength: 3,
+    expression: 6,
+    improvisation: 4,
+  };
+
+  const confirmedScores: Record<SkillId, number> = {
+    technique: 5,
+    musicality: 6,
+    plasticity: 5,
+    strength: 4,
+    expression: 7,
+    improvisation: 4,
+  };
+
+  const levelAssessment = createFallbackAssessment(
+    initialScores,
+    2,
+    '2026-12-20T10:00:00.000Z'
+  );
+
+  const curatorOverride: CuratorRouteOverride = {
+    updatedAt: '22 декабря 2026',
+    curatorName: 'Алина Соколова',
+    note: 'После стартовой диагностики усилили базу техники и силы тела на первые 4 недели, а в музыкальности сразу открыли Уровень 2.',
+    priorityOrder: [
+      'technique',
+      'musicality',
+      'strength',
+      'plasticity',
+      'expression',
+      'improvisation',
+    ],
+    levelOverrides: {
+      technique: 1,
+      musicality: 2,
+      strength: 1,
+    },
+  };
+
+  const route = generatePersonalRoute({
+    directionId: 'stage_choreo',
+    scores: initialScores,
+    selectedLevel: levelAssessment.selected_level,
+    cycleNumber: 1,
+    startedAt: '20 декабря 2026',
+    currentWeek: 2,
+    curatorOverride,
+  });
+
+  const onboarding: OnboardingData = {
+    completedAt: '20 декабря 2026',
+    directionId: 'stage_choreo',
+    selectedGoals: [
+      'Чувствовать уверенный баланс на каблуках 9–11 см',
+      'Снять красивое сольное видео на камеру',
+      'Точнее попадать в музыкальные акценты и паузы',
+    ],
+    initialScores,
+    levelAssessment,
+    goal12Weeks:
+      'Уверенно танцевать хореографию на каблуках 10 см и записать сольное видео без зажимов',
+    introVideoDeferred: false,
+  };
+
+  return {
+    isAuthenticated: true,
+    user: DEMO_EXISTING_USER,
+    onboarding,
+    route,
+    confirmedScores,
+    levelHistory: [],
+    watchedLessonIds: ['tech-1', 'mus-2', 'str-1', 'exp-1'],
+    savedLessonIds: ['tech-2', 'plas-2'],
+    savedMoodboardIds: ['mood-1', 'mood-3'],
+    bookedEventIds: ['evt-launch-live', 'evt-tech-lab'],
+    submissions: DEMO_INITIAL_SUBMISSIONS,
+    notifications: DEMO_NOTIFICATIONS,
+    curatorMessages: DEMO_CURATOR_MESSAGES,
+    completedCycles: [],
+    posts: INITIAL_COMMUNITY_POSTS,
+  };
+}
+
+function buildEmptyMemberState(user: TelegramUserProfile): MemberState {
+  return {
+    isAuthenticated: true,
+    user,
+    onboarding: null,
+    route: null,
+    confirmedScores: {
+      technique: 0,
+      musicality: 0,
+      plasticity: 0,
+      strength: 0,
+      expression: 0,
+      improvisation: 0,
+    },
+    levelHistory: [],
+    watchedLessonIds: [],
+    savedLessonIds: [],
+    savedMoodboardIds: [],
+    bookedEventIds: ['evt-launch-live'],
+    submissions: [],
+    notifications: [
+      {
+        id: 'notif-welcome',
+        title: 'Добро пожаловать в первый закрытый набор!',
+        body: 'Пройдите короткую анкету, чтобы получить персональный маршрут на 12 недель.',
+        category: 'club',
+        createdAt: 'Только что',
+        read: false,
+        targetTab: 'schedule',
+      },
+    ],
+    curatorMessages: [
+      {
+        id: 'msg-welcome',
+        sender: 'curator',
+        senderName: user.curatorName,
+        text: `Привет, ${user.firstName}! Я твой куратор в HIGH HEELS CLUB. Как только пройдёшь анкету и загрузишь стартовое видео — я разберу его и помогу настроить твой маршрут.`,
+        timestamp: 'Сегодня',
+      },
+    ],
+    completedCycles: [],
+    posts: INITIAL_COMMUNITY_POSTS,
+  };
+}
+
+const UNAUTHENTICATED_STATE: MemberState = {
+  isAuthenticated: false,
+  user: null,
+  onboarding: null,
+  route: null,
+  confirmedScores: {
+    technique: 0,
+    musicality: 0,
+    plasticity: 0,
+    strength: 0,
+    expression: 0,
+    improvisation: 0,
+  },
+  levelHistory: [],
+  watchedLessonIds: [],
+  savedLessonIds: [],
+  savedMoodboardIds: [],
+  bookedEventIds: [],
+  submissions: [],
+  notifications: [],
+  curatorMessages: [],
+  completedCycles: [],
+  posts: INITIAL_COMMUNITY_POSTS,
+};
+
+function migrateLoadedState(parsed: MemberState): MemberState {
+  const next: MemberState = {
+    ...parsed,
+    levelHistory: Array.isArray(parsed.levelHistory) ? parsed.levelHistory : [],
+  };
+  if (next.onboarding && !next.onboarding.levelAssessment) {
+    next.onboarding = {
+      ...next.onboarding,
+      levelAssessment: createFallbackAssessment(next.onboarding.initialScores),
+    };
+  }
+  if (next.route && next.onboarding) {
+    if (!next.route.baseLevel || !Array.isArray(next.route.gapCompensatedSkills)) {
+      next.route = generatePersonalRoute({
+        directionId: next.onboarding.directionId,
+        scores: next.onboarding.initialScores,
+        selectedLevel: next.onboarding.levelAssessment.selected_level,
+        cycleNumber: next.route.cycleNumber,
+        startedAt: next.route.startedAt,
+        currentWeek: next.route.currentWeek,
+        curatorOverride: next.route.curatorOverride,
+      });
+    }
+  }
+  return next;
+}
+
+function loadStateByTelegramId(tgId: string): MemberState | null {
+  try {
+    const raw = localStorage.getItem(`${STORAGE_PREFIX}${tgId}`);
+    if (!raw) return null;
+    return migrateLoadedState(JSON.parse(raw) as MemberState);
+  } catch {
+    return null;
+  }
+}
+
+function saveState(state: MemberState) {
+  if (!state.isAuthenticated || !state.user) return;
+  try {
+    localStorage.setItem(`${STORAGE_PREFIX}${state.user.telegramId}`, JSON.stringify(state));
+    localStorage.setItem(ACTIVE_USER_KEY, state.user.telegramId);
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function formatNowRu(): string {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  return `Сегодня, ${hh}:${mm}`;
+}
+
+export function useClubStore() {
+  const [state, setState] = useState<MemberState>(() => {
+    if (typeof window === 'undefined') return UNAUTHENTICATED_STATE;
+
+    // 1. Проверяем реальный Telegram WebApp user
+    const detectedTg = getTelegramDetectedUser();
+    if (detectedTg) {
+      const saved = loadStateByTelegramId(detectedTg.telegramId);
+      if (saved) return saved;
+      const fresh = buildEmptyMemberState(detectedTg);
+      saveState(fresh);
+      return fresh;
+    }
+
+    // 2. Проверяем сохранённую сессию в браузере (повторный вход)
+    const lastId = localStorage.getItem(ACTIVE_USER_KEY);
+    if (lastId) {
+      const saved = loadStateByTelegramId(lastId);
+      if (saved) return saved;
+    }
+
+    // 3. По умолчанию сразу открываем главный экран участницы первого набора (вход/смена аккаунта доступны в меню и профиле)
+    const demo = buildDemoReturningState();
+    saveState(demo);
+    return demo;
+  });
+
+  // Инициализация Telegram WebApp SDK
+  useEffect(() => {
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      tg.setHeaderColor?.('#F7F3F2');
+      tg.setBackgroundColor?.('#F7F3F2');
+    }
+  }, []);
+
+  // Автосохранение при каждом изменении
+  useEffect(() => {
+    if (state.isAuthenticated && state.user) {
+      saveState(state);
+    }
+  }, [state]);
+
+  // Синхронизация сессии и оценки уровня с Express backend
+  const activeTelegramId = state.user?.telegramId;
+  const activeDisplayName = state.user?.firstName;
+  useEffect(() => {
+    if (!activeTelegramId || !activeDisplayName) return;
+    let cancelled = false;
+    (async () => {
+      await ensureMemberSession(activeTelegramId, activeDisplayName);
+      const remote = await fetchMemberAssessment(activeTelegramId, activeDisplayName);
+      if (cancelled || !remote) return;
+      setState((prev) => {
+        if (!prev.onboarding || !prev.user || prev.user.telegramId !== activeTelegramId) {
+          return prev;
+        }
+        const sameTimestamp =
+          prev.onboarding.levelAssessment.level_updated_at === remote.assessment.level_updated_at &&
+          prev.levelHistory.length === remote.level_history.length;
+        if (sameTimestamp) return prev;
+
+        const refreshedRoute = prev.route
+          ? generatePersonalRoute({
+              directionId: prev.onboarding.directionId,
+              scores: prev.confirmedScores,
+              selectedLevel: remote.assessment.selected_level,
+              cycleNumber: prev.route.cycleNumber,
+              startedAt: prev.route.startedAt,
+              currentWeek: prev.route.currentWeek,
+              curatorOverride: prev.route.curatorOverride,
+            })
+          : null;
+
+        return {
+          ...prev,
+          onboarding: {
+            ...prev.onboarding,
+            levelAssessment: remote.assessment,
+          },
+          levelHistory: remote.level_history,
+          route: refreshedRoute,
+        };
+      });
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTelegramId, activeDisplayName]);
+
+  // Вход как существующая участница с историей (или восстановление её сохранённого прогресса)
+  const loginAsReturningMember = useCallback(() => {
+    const saved = loadStateByTelegramId(DEMO_EXISTING_USER.telegramId);
+    const next = saved ?? buildDemoReturningState();
+    saveState(next);
+    setState(next);
+  }, []);
+
+  // Вход как новая участница через Telegram (запускает онбординг)
+  const loginAsNewMember = useCallback((customName?: string, customHandle?: string) => {
+    const cleanName = (customName || '').trim() || 'Анна';
+    const cleanHandle = (customHandle || '').trim()
+      ? (customHandle!.startsWith('@') ? customHandle!.trim() : `@${customHandle!.trim()}`)
+      : '@anna_heels';
+    const tgId = `tg_new_${cleanHandle.replace(/[^a-zA-Z0-9_]/g, '').toLowerCase()}`;
+    const existing = loadStateByTelegramId(tgId);
+    if (existing) {
+      saveState(existing);
+      setState(existing);
+      return;
+    }
+    const newUser: TelegramUserProfile = {
+      telegramId: tgId,
+      username: cleanHandle,
+      firstName: cleanName,
+      lastName: '',
+      cohortNumber: 139,
+      cohortTotal: 150,
+      launchDateLabel: '20 декабря 2026',
+      subscriptionStatus: 'active',
+      subscriptionValidUntil: '20 марта 2027',
+      curatorName: 'Алина Соколова',
+      curatorHandle: '@alina_curator',
+      curatorChatLink: 'https://t.me/highheelsclub_curator',
+      communityChatLink: 'https://t.me/highheelsclub_cohort1',
+    };
+    const next = buildEmptyMemberState(newUser);
+    saveState(next);
+    setState(next);
+  }, []);
+
+  const logout = useCallback(() => {
+    localStorage.removeItem(ACTIVE_USER_KEY);
+    setState(UNAUTHENTICATED_STATE);
+  }, []);
+
+  const setSubscriptionStatus = useCallback((status: SubscriptionStatus) => {
+    setState((prev) => {
+      if (!prev.user) return prev;
+      return {
+        ...prev,
+        user: {
+          ...prev.user,
+          subscriptionStatus: status,
+          subscriptionValidUntil:
+            status === 'active' ? '20 марта 2027' : 'Истекла 19 декабря 2026',
+        },
+      };
+    });
+  }, []);
+
+  // Завершение онбординга и построение предварительного 12-недельного маршрута
+  const completeOnboarding = useCallback(
+    (params: {
+      directionId: DirectionId;
+      selectedGoals: string[];
+      initialScores: Record<SkillId, number>;
+      selectedLevel: DifficultyLevel;
+      levelAssessment?: DancerLevelAssessment;
+      levelHistory?: LevelChangeHistoryEntry[];
+      goal12Weeks: string;
+      introVideo?: {
+        title: string;
+        sourceType: 'file' | 'link' | 'demo';
+        videoUrl?: string;
+        comment: string;
+      } | null;
+    }) => {
+      setState((prev) => {
+        const nextCycleNumber = (prev.completedCycles.length || 0) + 1;
+        const resolvedAssessment =
+          params.levelAssessment ??
+          createFallbackAssessment(params.initialScores, params.selectedLevel);
+
+        const route = generatePersonalRoute({
+          directionId: params.directionId,
+          scores: params.initialScores,
+          selectedLevel: resolvedAssessment.selected_level,
+          cycleNumber: nextCycleNumber,
+          startedAt: nextCycleNumber === 1 ? '20 декабря 2026' : '16 марта 2027',
+          currentWeek: 1,
+        });
+
+        const onboarding: OnboardingData = {
+          completedAt: formatNowRu(),
+          directionId: params.directionId,
+          selectedGoals: params.selectedGoals,
+          initialScores: { ...params.initialScores },
+          levelAssessment: resolvedAssessment,
+          goal12Weeks: params.goal12Weeks,
+          introVideoDeferred: !params.introVideo,
+        };
+
+        const newSubmissions = [...prev.submissions];
+        if (params.introVideo) {
+          newSubmissions.unshift({
+            id: `sub-diag-${Date.now()}`,
+            type: 'diagnostic',
+            attemptNumber: 1,
+            submittedAt: formatNowRu(),
+            videoTitle: params.introVideo.title || 'Стартовая видео-диагностика',
+            videoSourceType: params.introVideo.sourceType,
+            videoUrl: params.introVideo.videoUrl,
+            durationLabel: '00:58',
+            memberComment: params.introVideo.comment || 'Стартовое видео на диагностику куратору.',
+            status: 'in_review',
+          });
+        }
+
+        const nextHistory =
+          params.levelHistory ??
+          (resolvedAssessment.level_was_changed
+            ? [
+                {
+                  id: `lvl-onb-${Date.now()}`,
+                  previous_level: resolvedAssessment.calculated_level,
+                  new_level: resolvedAssessment.selected_level,
+                  changed_by: prev.user?.firstName || 'Участница',
+                  changed_by_role: 'member' as const,
+                  changed_at: resolvedAssessment.level_updated_at,
+                  reason: 'Самостоятельный выбор уровня во время онбординга',
+                  source: 'onboarding_override' as const,
+                },
+                ...prev.levelHistory,
+              ]
+            : prev.levelHistory);
+
+        const levelTitle = DANCER_LEVELS[resolvedAssessment.selected_level].name;
+
+        return {
+          ...prev,
+          onboarding,
+          route,
+          confirmedScores: { ...params.initialScores },
+          levelHistory: nextHistory,
+          submissions: newSubmissions,
+          notifications: [
+            {
+              id: `notif-route-${Date.now()}`,
+              title: `Маршрут Цикла #${nextCycleNumber} готов · Уровень ${resolvedAssessment.selected_level} (${levelTitle})`,
+              body: params.introVideo
+                ? 'Стартовое видео передано куратору. Пока идёт проверка, можно начать 1-ю неделю!'
+                : 'Предварительный план на 12 недель сформирован с учётом твоего уровня и пробелов по навыкам.',
+              category: 'route',
+              createdAt: formatNowRu(),
+              read: false,
+              targetTab: 'schedule',
+            },
+            ...prev.notifications,
+          ],
+        };
+      });
+    },
+    []
+  );
+
+  const toggleLessonWatched = useCallback((lessonId: string) => {
+    setState((prev) => {
+      const exists = prev.watchedLessonIds.includes(lessonId);
+      const watchedLessonIds = exists
+        ? prev.watchedLessonIds.filter((id) => id !== lessonId)
+        : [...prev.watchedLessonIds, lessonId];
+      return { ...prev, watchedLessonIds };
+    });
+  }, []);
+
+  const toggleLessonSaved = useCallback((lessonId: string) => {
+    setState((prev) => {
+      const exists = prev.savedLessonIds.includes(lessonId);
+      const savedLessonIds = exists
+        ? prev.savedLessonIds.filter((id) => id !== lessonId)
+        : [...prev.savedLessonIds, lessonId];
+      return { ...prev, savedLessonIds };
+    });
+  }, []);
+
+  const toggleMoodboardSaved = useCallback((itemId: string) => {
+    setState((prev) => {
+      const exists = prev.savedMoodboardIds.includes(itemId);
+      const savedMoodboardIds = exists
+        ? prev.savedMoodboardIds.filter((id) => id !== itemId)
+        : [...prev.savedMoodboardIds, itemId];
+      return { ...prev, savedMoodboardIds };
+    });
+  }, []);
+
+  const toggleEventBooking = useCallback((eventId: string) => {
+    setState((prev) => {
+      const booked = prev.bookedEventIds.includes(eventId);
+      const bookedEventIds = booked
+        ? prev.bookedEventIds.filter((id) => id !== eventId)
+        : [...prev.bookedEventIds, eventId];
+      return { ...prev, bookedEventIds };
+    });
+  }, []);
+
+  // Отправка стартового видео или видео-практики (включая повторную попытку)
+  const submitVideo = useCallback(
+    (params: {
+      type: 'diagnostic' | 'practice';
+      lessonId?: string;
+      weekNumber?: number;
+      videoTitle: string;
+      videoSourceType: 'file' | 'link' | 'demo';
+      videoUrl?: string;
+      memberComment: string;
+    }) => {
+      setState((prev) => {
+        const previousSame = prev.submissions.filter(
+          (s) =>
+            s.type === params.type &&
+            (params.type === 'diagnostic' || s.lessonId === params.lessonId)
+        );
+        const attemptNumber = previousSame.length + 1;
+
+        const newSub: PracticeSubmission = {
+          id: `sub-${Date.now()}`,
+          type: params.type,
+          lessonId: params.lessonId,
+          weekNumber: params.weekNumber,
+          attemptNumber,
+          submittedAt: formatNowRu(),
+          videoTitle: params.videoTitle,
+          videoSourceType: params.videoSourceType,
+          videoUrl: params.videoUrl,
+          durationLabel: '00:52',
+          memberComment: params.memberComment,
+          status: 'in_review',
+        };
+
+        const onboarding =
+          params.type === 'diagnostic' && prev.onboarding
+            ? { ...prev.onboarding, introVideoDeferred: false }
+            : prev.onboarding;
+
+        return {
+          ...prev,
+          onboarding,
+          submissions: [newSub, ...prev.submissions],
+          notifications: [
+            {
+              id: `notif-sub-${Date.now()}`,
+              title:
+                params.type === 'diagnostic'
+                  ? 'Стартовое видео отправлено на диагностику'
+                  : `Видео-практика отправлена (попытка #${attemptNumber})`,
+              body: `Куратор ${prev.user?.curatorName || 'Алина'} проверит видео и пришлёт рекомендации.`,
+              category: 'check',
+              createdAt: formatNowRu(),
+              read: false,
+              targetTab: 'schedule',
+            },
+            ...prev.notifications,
+          ],
+        };
+      });
+    },
+    []
+  );
+
+  // Действие куратора: проверка видео (Зачтено или Повторная попытка)
+  const curatorReviewSubmission = useCallback(
+    (params: {
+      submissionId: string;
+      decision: 'approved' | 'revision_needed';
+      feedback: string;
+      timecodeNote?: string;
+    }) => {
+      setState((prev) => {
+        const target = prev.submissions.find((s) => s.id === params.submissionId);
+        if (!target) return prev;
+
+        const nextConfirmed = { ...prev.confirmedScores };
+        let skillGainDelta: Partial<Record<SkillId, number>> | undefined;
+
+        if (params.decision === 'approved') {
+          if (target.lessonId && LESSON_MAP[target.lessonId]) {
+            const sk = LESSON_MAP[target.lessonId].skillId;
+            nextConfirmed[sk] = Math.min(10, (nextConfirmed[sk] ?? 0) + 1);
+            skillGainDelta = { [sk]: 1 };
+          } else if (target.type === 'diagnostic' && prev.route) {
+            const topSkill = prev.route.prioritySkills[0];
+            nextConfirmed[topSkill] = Math.min(10, (nextConfirmed[topSkill] ?? 0) + 1);
+            skillGainDelta = { [topSkill]: 1 };
+          }
+        }
+
+        const submissions = prev.submissions.map((s) => {
+          if (s.id !== params.submissionId) return s;
+          return {
+            ...s,
+            status: params.decision,
+            curatorName: prev.user?.curatorName || 'Алина Соколова',
+            curatorFeedback: params.feedback,
+            curatorTimecodes: params.timecodeNote
+              ? [{ time: '00:24', note: params.timecodeNote }]
+              : s.curatorTimecodes,
+            reviewedAt: formatNowRu(),
+            skillGainDelta,
+          };
+        });
+
+        // Продвигаем текущую неделю, если практика текущей недели зачтена
+        let nextRoute = prev.route;
+        if (
+          params.decision === 'approved' &&
+          target.weekNumber &&
+          prev.route &&
+          target.weekNumber === prev.route.currentWeek &&
+          prev.route.currentWeek < 12
+        ) {
+          nextRoute = {
+            ...prev.route,
+            currentWeek: prev.route.currentWeek + 1,
+          };
+        }
+
+        return {
+          ...prev,
+          route: nextRoute,
+          confirmedScores: nextConfirmed,
+          submissions,
+          notifications: [
+            {
+              id: `notif-rev-${Date.now()}`,
+              title:
+                params.decision === 'approved'
+                  ? 'Куратор зачла твою работу!'
+                  : 'Нужна повторная попытка — есть разбор куратора',
+              body: params.feedback.slice(0, 110) + (params.feedback.length > 110 ? '…' : ''),
+              category: 'check',
+              createdAt: formatNowRu(),
+              read: false,
+              targetTab: 'schedule',
+            },
+            ...prev.notifications,
+          ],
+        };
+      });
+    },
+    []
+  );
+
+  // Действие куратора: корректировка приоритетов и сложности после диагностики
+  const curatorUpdateRoute = useCallback(
+    (params: {
+      priorityOrder: SkillId[];
+      levelOverrides: Partial<Record<SkillId, DifficultyLevel>>;
+      note: string;
+    }) => {
+      setState((prev) => {
+        if (!prev.onboarding || !prev.route) return prev;
+        const override: CuratorRouteOverride = {
+          updatedAt: formatNowRu(),
+          curatorName: prev.user?.curatorName || 'Алина Соколова',
+          note: params.note,
+          priorityOrder: params.priorityOrder,
+          levelOverrides: params.levelOverrides,
+        };
+
+        const updatedRoute = generatePersonalRoute({
+          directionId: prev.onboarding.directionId,
+          scores: prev.confirmedScores,
+          selectedLevel: prev.onboarding.levelAssessment.selected_level,
+          cycleNumber: prev.route.cycleNumber,
+          startedAt: prev.route.startedAt,
+          currentWeek: prev.route.currentWeek,
+          curatorOverride: override,
+        });
+
+        return {
+          ...prev,
+          route: updatedRoute,
+          notifications: [
+            {
+              id: `notif-adj-${Date.now()}`,
+              title: 'Куратор скорректировала твой 12-недельный маршрут',
+              body: params.note,
+              category: 'route',
+              createdAt: formatNowRu(),
+              read: false,
+              targetTab: 'schedule',
+            },
+            ...prev.notifications,
+          ],
+        };
+      });
+    },
+    []
+  );
+
+  // Изменение уровня после онбординга (видео-диагностика, куратор, админ, после 12-недельного цикла)
+  // Важно: calculated_level НЕ перезаписывается, история уроков/практик/прогресса сохраняется полностью
+  const changeMemberLevel = useCallback(
+    (params: {
+      newLevel: DifficultyLevel;
+      source: LevelChangeSource;
+      reason: string;
+      changedBy: string;
+      changedByRole: 'member' | 'curator' | 'admin';
+      serverAssessment?: DancerLevelAssessment;
+      serverHistory?: LevelChangeHistoryEntry[];
+    }) => {
+      setState((prev) => {
+        if (!prev.onboarding || !prev.route) return prev;
+        const prevAssessment = prev.onboarding.levelAssessment;
+        const previousLevel = prevAssessment.selected_level;
+        const updatedAt = new Date().toISOString();
+
+        const nextAssessment: DancerLevelAssessment = params.serverAssessment ?? {
+          ...prevAssessment,
+          // calculated_level строго неизменен
+          selected_level: params.newLevel,
+          level_was_changed: params.newLevel !== prevAssessment.calculated_level,
+          level_updated_at: updatedAt,
+        };
+
+        const nextHistory: LevelChangeHistoryEntry[] = params.serverHistory ?? [
+          {
+            id: `lvl-${Date.now()}`,
+            previous_level: previousLevel,
+            new_level: params.newLevel,
+            changed_by: params.changedBy,
+            changed_by_role: params.changedByRole,
+            changed_at: updatedAt,
+            reason: params.reason.trim() || 'Корректировка уровня участницы',
+            source: params.source,
+          },
+          ...prev.levelHistory,
+        ];
+
+        // Перестраиваем сложность уроков в маршруте под новый selected_level,
+        // сохраняя текущую неделю, просмотренные уроки, сданные видео и подтверждённые баллы
+        const updatedRoute = generatePersonalRoute({
+          directionId: prev.onboarding.directionId,
+          scores: prev.confirmedScores,
+          selectedLevel: nextAssessment.selected_level,
+          cycleNumber: prev.route.cycleNumber,
+          startedAt: prev.route.startedAt,
+          currentWeek: prev.route.currentWeek,
+        });
+
+        return {
+          ...prev,
+          onboarding: {
+            ...prev.onboarding,
+            levelAssessment: nextAssessment,
+          },
+          levelHistory: nextHistory,
+          route: updatedRoute,
+          notifications: [
+            {
+              id: `notif-lvl-${Date.now()}`,
+              title: `Уровень обновлён: ${DANCER_LEVELS[previousLevel].label} → ${DANCER_LEVELS[params.newLevel].label}`,
+              body: `${params.changedBy}: ${params.reason}. История уроков и прогресса сохранена.`,
+              category: 'route',
+              createdAt: formatNowRu(),
+              read: false,
+              targetTab: 'profile',
+            },
+            ...prev.notifications,
+          ],
+        };
+      });
+    },
+    []
+  );
+
+  const setCurrentWeek = useCallback((weekNumber: number) => {
+    setState((prev) => {
+      if (!prev.route) return prev;
+      return {
+        ...prev,
+        route: {
+          ...prev.route,
+          currentWeek: Math.max(1, Math.min(12, weekNumber)),
+        },
+      };
+    });
+  }, []);
+
+  const sendCuratorMessage = useCallback((text: string) => {
+    const clean = text.trim();
+    if (!clean) return;
+    setState((prev) => ({
+      ...prev,
+      curatorMessages: [
+        ...prev.curatorMessages,
+        {
+          id: `msg-${Date.now()}`,
+          sender: 'member',
+          senderName: prev.user?.firstName || 'Участница',
+          text: clean,
+          timestamp: formatNowRu(),
+        },
+      ],
+    }));
+  }, []);
+
+  const markAllNotificationsRead = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      notifications: prev.notifications.map((n) => ({ ...n, read: true })),
+    }));
+  }, []);
+
+  const togglePostLike = useCallback((postId: string) => {
+    setState((prev) => ({
+      ...prev,
+      posts: prev.posts.map((p) => {
+        if (p.id !== postId) return p;
+        const likedByMe = !p.likedByMe;
+        return {
+          ...p,
+          likedByMe,
+          likesCount: likedByMe ? p.likesCount + 1 : Math.max(0, p.likesCount - 1),
+        };
+      }),
+    }));
+  }, []);
+
+  const addPostComment = useCallback((postId: string, text: string) => {
+    const clean = text.trim();
+    if (!clean) return;
+    setState((prev) => ({
+      ...prev,
+      posts: prev.posts.map((p) => {
+        if (p.id !== postId) return p;
+        return {
+          ...p,
+          comments: [
+            ...p.comments,
+            {
+              id: `c-${Date.now()}`,
+              authorName: prev.user?.firstName || 'Участница',
+              authorHandle: prev.user?.username || '@member',
+              role: 'Участница',
+              text: clean,
+              createdAt: 'Только что',
+            },
+          ],
+        };
+      }),
+    }));
+  }, []);
+
+  const createCommunityPost = useCallback(
+    (text: string, category: 'Практика' | 'Вдохновение' | 'Backstage') => {
+      const clean = text.trim();
+      if (!clean) return;
+      setState((prev) => ({
+        ...prev,
+        posts: [
+          {
+            id: `post-${Date.now()}`,
+            authorName: prev.user?.firstName || 'Участница',
+            authorHandle: prev.user?.username || '@member',
+            authorBadge: `Участница · #${String(prev.user?.cohortNumber || 42).padStart(3, '0')}`,
+            publishedAt: 'Только что',
+            category,
+            text: clean,
+            likesCount: 1,
+            likedByMe: true,
+            comments: [],
+          },
+          ...prev.posts,
+        ],
+      }));
+    },
+    []
+  );
+
+  // Завершение текущего 12-недельного цикла и переход к постановке новой цели (Цикл #N+1)
+  const finishCurrentCycleAndStartNew = useCallback(() => {
+    setState((prev) => {
+      if (!prev.onboarding || !prev.route) return prev;
+      const approvedCount = prev.submissions.filter((s) => s.status === 'approved').length;
+
+      const archive = {
+        cycleNumber: prev.route.cycleNumber,
+        startedAt: prev.route.startedAt,
+        completedAt: formatNowRu(),
+        goal12Weeks: prev.onboarding.goal12Weeks,
+        startScores: { ...prev.onboarding.initialScores },
+        endScores: { ...prev.confirmedScores },
+        approvedSubmissionsCount: approvedCount,
+        watchedLessonsCount: prev.watchedLessonIds.length,
+        curatorSummary: `Цикл #${prev.route.cycleNumber} завершён! Подтверждено ${approvedCount} работ, зафиксирован устойчивый рост техники и уверенности в кадре.`,
+      };
+
+      return {
+        ...prev,
+        completedCycles: [archive, ...prev.completedCycles],
+        onboarding: null,
+        route: null,
+      };
+    });
+  }, []);
+
+  return {
+    state,
+    loginAsReturningMember,
+    loginAsNewMember,
+    logout,
+    setSubscriptionStatus,
+    completeOnboarding,
+    toggleLessonWatched,
+    toggleLessonSaved,
+    toggleMoodboardSaved,
+    toggleEventBooking,
+    submitVideo,
+    curatorReviewSubmission,
+    curatorUpdateRoute,
+    changeMemberLevel,
+    setCurrentWeek,
+    sendCuratorMessage,
+    markAllNotificationsRead,
+    togglePostLike,
+    addPostComment,
+    createCommunityPost,
+    finishCurrentCycleAndStartNew,
+  };
+}
