@@ -2,8 +2,8 @@ node_modules/
 build/
 dist/
 coverage/
-data/
-.aistudio/
+/data/
+/.aistudio/
 .DS_Store
 *.log
 .env*
