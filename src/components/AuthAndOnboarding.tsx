@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Lock } from 'lucide-react';
 import { evaluateLevelOnServer, saveMemberAssessmentOnServer } from '../api/levelApi';
 import { GOAL_12_WEEKS_TEMPLATES, ONBOARDING_GOALS, SKILLS } from '../data/lessons';
@@ -43,8 +43,8 @@ export const TelegramEntryScreen: React.FC<TelegramEntryProps> = ({
   const [handle, setHandle] = useState('');
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#120F10] sm:p-6">
-      <div className="relative flex min-h-screen w-full max-w-[430px] flex-col justify-between overflow-hidden bg-[#090708] text-white sm:min-h-[820px] sm:rounded-[36px] sm:border sm:border-white/10 sm:shadow-club-floating">
+    <div className="flex min-h-[100dvh] items-center justify-center bg-[#120F10] sm:p-6">
+      <div className="relative flex min-h-[100dvh] w-full max-w-[430px] flex-col justify-between overflow-hidden bg-[#090708] text-white sm:min-h-[820px] sm:rounded-[36px] sm:border sm:border-white/10 sm:shadow-club-floating">
         {/* Full-bleed B&W Sunglasses Editorial Photo */}
         <img
           src="/assets/onboarding/welcome_sunglasses.jpg"
@@ -116,7 +116,7 @@ export const TelegramEntryScreen: React.FC<TelegramEntryProps> = ({
                 e.preventDefault();
                 onLoginNew(firstName, handle);
               }}
-              className="mt-5 space-y-3 rounded-[22px] border border-white/15 bg-white/10 p-4 backdrop-blur-md"
+              className="mt-5 space-y-3 rounded-[22px] border border-white/15 bg-black/75 p-4"
             >
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold text-[#F4A6C8]">Вход через Telegram</span>
@@ -169,8 +169,8 @@ export const SubscriptionGateScreen: React.FC<SubscriptionPaywallProps> = ({
   onLogout,
 }) => {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#120F10] sm:p-6">
-      <div className="relative flex min-h-screen w-full max-w-[430px] flex-col justify-between overflow-hidden bg-[#0D090B] px-6 py-8 text-white sm:min-h-[780px] sm:rounded-[36px] sm:border sm:border-white/10">
+    <div className="flex min-h-[100dvh] items-center justify-center bg-[#120F10] sm:p-6">
+      <div className="relative flex min-h-[100dvh] w-full max-w-[430px] flex-col justify-between overflow-hidden bg-[#0D090B] px-6 py-8 text-white sm:min-h-[780px] sm:rounded-[36px] sm:border sm:border-white/10">
         <img
           src="/assets/onboarding/pink_heels_stage.jpg"
           alt="High Heels Club"
@@ -201,7 +201,7 @@ export const SubscriptionGateScreen: React.FC<SubscriptionPaywallProps> = ({
             Анкета, маршрут на 12 недель и все разборы куратора сохранены.
           </p>
 
-          <div className="mt-5 rounded-[20px] border border-white/15 bg-white/10 p-4 text-xs leading-relaxed text-white/80 backdrop-blur-md">
+          <div className="mt-5 rounded-[20px] border border-white/15 bg-white/12 p-4 text-xs leading-relaxed text-white/80">
             Способ оплаты и автопродления подключается на этапе релиза. В прототипе вы можете
             активировать подписку одним нажатием.
           </div>
@@ -271,6 +271,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   onComplete,
 }) => {
   const [step, setStep] = useState(0); // 0..7
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [step]);
   const [selectedDirections, setSelectedDirections] = useState<DirectionId[]>(['stage_choreo']);
   const directionId: DirectionId = selectedDirections[0] ?? 'stage_choreo';
   const [selectedGoals, setSelectedGoals] = useState<string[]>([
@@ -465,7 +469,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   if (step === 1) {
     return (
       <div className="flex min-h-[100dvh] items-center justify-center bg-[#080808] sm:bg-[#E8E0DC] sm:p-5">
-        <div className="relative flex h-[100dvh] min-h-[680px] w-full max-w-[440px] flex-col overflow-hidden sm:h-[860px] sm:min-h-[820px] sm:rounded-[36px] sm:shadow-club-floating">
+        <div className="relative flex h-[100dvh] min-h-0 w-full max-w-[440px] flex-col overflow-hidden sm:h-[860px] sm:min-h-[820px] sm:rounded-[36px] sm:shadow-club-floating">
           <DirectionLiquidStep
             selectedDirections={selectedDirections}
             stepIndexLabel="1/7"

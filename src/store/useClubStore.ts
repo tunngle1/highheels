@@ -39,6 +39,8 @@ declare global {
       WebApp?: {
         ready: () => void;
         expand: () => void;
+        disableVerticalSwipes?: () => void;
+        isVerticalSwipesEnabled?: boolean;
         setHeaderColor?: (color: string) => void;
         setBackgroundColor?: (color: string) => void;
         initDataUnsafe?: {
@@ -344,6 +346,7 @@ export function useClubStore() {
     if (tg) {
       tg.ready();
       tg.expand();
+      tg.disableVerticalSwipes?.();
       tg.setHeaderColor?.('#F7F3F2');
       tg.setBackgroundColor?.('#F7F3F2');
     }

@@ -55,11 +55,11 @@ export const CompleteOrganicStep: React.FC<CompleteOrganicStepProps> = ({
       {/* ==================== FULL-SCREEN ORGANIC METABALL FINALE CANVAS ==================== */}
       <motion.svg
         viewBox="0 0 430 932"
-        preserveAspectRatio="xMidYMid meet"
-        className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+        preserveAspectRatio="xMidYMid slice"
+        className="pointer-events-none absolute inset-0 h-full w-full"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.45 }}
+        transition={{ duration: 0.35 }}
       >
         <OrganicSvgDefs prefix="hhc-f7">
           {/* Центральная гигантская органическая couture-маска танцовщицы */}
@@ -68,36 +68,32 @@ export const CompleteOrganicStep: React.FC<CompleteOrganicStepProps> = ({
           </clipPath>
         </OrganicSvgDefs>
 
-        {/* LAYER 1: Сквозная диагональная розовая metaball-лента через весь экран */}
-        <g filter="url(#hhc-f7-pink-depth)">
-          <g filter="url(#hhc-f7-goo)">
-            <path
-              d="M -70 258
-                 C 24 196, 126 168, 224 148
-                 C 314 130, 386 64, 434 -50
-                 L 510 -50
-                 L 510 388
-                 C 444 452, 378 518, 286 558
-                 C 188 602, 74 568, -70 508 Z"
-              fill="url(#hhc-f7-hot-pink-3d)"
-            />
-            <motion.circle
-              cx="356"
-              cy="192"
-              r="54"
-              fill="#F72585"
-              animate={{ cx: [356, 372, 344, 356], cy: [192, 206, 180, 192] }}
-              transition={{ duration: 7.2, repeat: Infinity, ease: 'easeInOut' }}
-            />
-            <motion.circle
-              cx="78"
-              cy="506"
-              r="58"
-              fill="#F72585"
-              animate={{ cx: [78, 92, 66, 78], cy: [506, 524, 496, 506] }}
-              transition={{ duration: 8.4, repeat: Infinity, ease: 'easeInOut' }}
-            />
-          </g>
+        {/* LAYER 1: Сквозная диагональная розовая лента через весь экран */}
+        <g>
+          <path
+            transform="translate(0, 10)"
+            d="M -70 258
+               C 24 196, 126 168, 224 148
+               C 314 130, 386 64, 434 -50
+               L 510 -50
+               L 510 388
+               C 444 452, 378 518, 286 558
+               C 188 602, 74 568, -70 508 Z"
+            fill="#8C0D4A"
+            opacity="0.18"
+          />
+          <path
+            d="M -70 258
+               C 24 196, 126 168, 224 148
+               C 314 130, 386 64, 434 -50
+               L 510 -50
+               L 510 388
+               C 444 452, 378 518, 286 558
+               C 188 602, 74 568, -70 508 Z"
+            fill="url(#hhc-f7-hot-pink-3d)"
+          />
+          <circle cx="356" cy="192" r="54" fill="#F72585" />
+          <circle cx="78" cy="506" r="58" fill="#F72585" />
           <path
             d="M 28 242 C 118 194, 208 176, 286 154"
             fill="none"
@@ -125,12 +121,11 @@ export const CompleteOrganicStep: React.FC<CompleteOrganicStepProps> = ({
 
         {/* LAYER 3: Главная фотография финала в органической маске со светящейся окантовкой */}
         <motion.g
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1, y: [0, -5, 0] }}
+          initial={{ scale: 0.92, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
           transition={{
-            opacity: { duration: 0.5 },
+            opacity: { duration: 0.4 },
             scale: { type: 'spring', stiffness: 220, damping: 20 },
-            y: { duration: 6.8, repeat: Infinity, ease: 'easeInOut' },
           }}
           style={{ transformOrigin: '218px 372px' }}
         >
@@ -152,9 +147,15 @@ export const CompleteOrganicStep: React.FC<CompleteOrganicStepProps> = ({
           <path
             d="M 192 214 C 288 194, 384 248, 392 356 C 400 456, 326 534, 214 530 C 106 526, 38 456, 48 354 C 56 268, 114 230, 192 214 Z"
             fill="none"
+            stroke="#F72585"
+            strokeWidth="10"
+            strokeOpacity="0.32"
+          />
+          <path
+            d="M 192 214 C 288 194, 384 248, 392 356 C 400 456, 326 534, 214 530 C 106 526, 38 456, 48 354 C 56 268, 114 230, 192 214 Z"
+            fill="none"
             stroke="#F7F0F2"
             strokeWidth="4"
-            filter="url(#hhc-f7-selected-glow)"
           />
         </motion.g>
 
@@ -195,13 +196,13 @@ export const CompleteOrganicStep: React.FC<CompleteOrganicStepProps> = ({
       <div className="pointer-events-none flex-1" />
 
       {/* ==================== EMBEDDED ROUTE SUMMARY ON BLACK WAVE ==================== */}
-      <div className="relative z-20 px-5 pt-2 pb-6">
+      <div className="relative z-20 px-5 pt-2 pb-6 pb-safe">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, delay: 0.08 }}
           style={{ borderRadius: '30px 18px 30px 18px' }}
-          className="mb-4 border border-[#F7F0F2]/18 bg-[#080808]/88 p-4 text-[#F7F0F2] shadow-[0_12px_30px_rgba(8,8,8,0.5)] backdrop-blur-md"
+          className="mb-4 border border-[#F7F0F2]/18 bg-[#080808]/94 p-4 text-[#F7F0F2] shadow-[0_12px_30px_rgba(8,8,8,0.5)]"
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">

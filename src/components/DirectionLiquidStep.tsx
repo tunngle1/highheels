@@ -1,8 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, Check, X } from 'lucide-react';
 import { DIRECTIONS } from '../data/lessons';
 import { DirectionId } from '../types/club';
+import {
+  ChromeY2KStar,
+  GlossyBlackDrop,
+  OrganicSvgDefs,
+} from './onboarding/OrganicDesignKit';
 
 interface DirectionLiquidStepProps {
   selectedDirections: DirectionId[];
@@ -117,6 +122,15 @@ export const DirectionLiquidStep: React.FC<DirectionLiquidStepProps> = ({
 }) => {
   const [showCustomPathSheet, setShowCustomPathSheet] = useState(false);
   const [isMorphingOut, setIsMorphingOut] = useState(false);
+  const proceedTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (proceedTimerRef.current !== null) {
+        window.clearTimeout(proceedTimerRef.current);
+      }
+    };
+  }, []);
 
   const hasCustomPath = customPathNote.trim().length > 0;
   const totalSelectedCount = selectedDirections.length + (hasCustomPath ? 1 : 0);
@@ -124,14 +138,14 @@ export const DirectionLiquidStep: React.FC<DirectionLiquidStepProps> = ({
   const handleProceed = () => {
     if (isMorphingOut) return;
     setIsMorphingOut(true);
-    window.setTimeout(() => {
+    proceedTimerRef.current = window.setTimeout(() => {
       onNext();
-    }, 360);
+    }, 200);
   };
 
   return (
     <div
-      className="relative flex h-[100dvh] min-h-[680px] w-full flex-col overflow-hidden select-none sm:h-[860px] sm:min-h-[820px]"
+      className="relative flex h-[100dvh] min-h-0 w-full flex-col overflow-hidden select-none sm:h-[860px] sm:min-h-[820px]"
       style={{
         background:
           'radial-gradient(circle at 20% 20%, #F7F0F2 0%, #F5DDE7 56%, #F2CFDF 100%)',
@@ -144,167 +158,65 @@ export const DirectionLiquidStep: React.FC<DirectionLiquidStepProps> = ({
         className="absolute inset-0 h-full w-full overflow-visible"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
         role="group"
         aria-label="Органическая карта выбора направлений High Heels Club"
       >
-        <defs>
-          {/* Настоящий Metaball Goo Filter для живого слияния жидких розовых форм */}
-          <filter id="hhc-metaball-goo" x="-25%" y="-25%" width="150%" height="150%">
-            <feGaussianBlur in="SourceGraphic" stdDeviation="13" result="blur" />
-            <feColorMatrix
-              in="blur"
-              mode="matrix"
-              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10"
-              result="goo"
-            />
-            <feComposite in="SourceGraphic" in2="goo" operator="atop" />
-          </filter>
+        <OrganicSvgDefs prefix="hhc-d1">
+          {/* 4 индивидуальные органические SVG clipPath-маски */}
+          {ORGANIC_BLOBS.map((blob) => (
+            <clipPath key={blob.clipId} id={blob.clipId}>
+              <path d={blob.defaultPath} />
+            </clipPath>
+          ))}
+        </OrganicSvgDefs>
 
-          {/* Мягкая объёмная тень под жидкой розовой массой */}
-          <filter id="hhc-pink-depth" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow
-              dx="0"
-              dy="12"
-              stdDeviation="14"
-              floodColor="#8C0D4A"
-              floodOpacity="0.28"
-            />
-          </filter>
-
-          {/* Глубокая тень под хромированной звездой и чёрной каплей */}
-          <filter id="hhc-chrome-shadow" x="-40%" y="-40%" width="180%" height="180%">
-            <feDropShadow
-              dx="0"
-              dy="6"
-              stdDeviation="6"
-              floodColor="#080808"
-              floodOpacity="0.46"
-            />
-          </filter>
-
-          {/* Свечение выбранной органической формы */}
-          <filter id="hhc-selected-glow" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow
-              dx="0"
-              dy="0"
-              stdDeviation="8"
-              floodColor="#F72585"
-              floodOpacity="0.65"
-            />
-          </filter>
-
-          {/* Градиенты строго в заданной 5-цветной палитре */}
-          <radialGradient id="hhc-hot-pink-3d" cx="38%" cy="24%" r="76%">
-            <stop offset="0%" stopColor="#FF5AA6" />
-            <stop offset="46%" stopColor="#F72585" />
-            <stop offset="88%" stopColor="#C91469" />
-            <stop offset="100%" stopColor="#9E0B50" />
-          </radialGradient>
-
-          <radialGradient id="hhc-pink-sheen" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#F7F0F2" stopOpacity="0.58" />
-            <stop offset="60%" stopColor="#F5DDE7" stopOpacity="0.16" />
-            <stop offset="100%" stopColor="#F72585" stopOpacity="0" />
-          </radialGradient>
-
-          <linearGradient id="hhc-deep-black-gloss" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#1B1719" />
-            <stop offset="42%" stopColor="#080808" />
-            <stop offset="100%" stopColor="#040404" />
-          </linearGradient>
-
-          <linearGradient id="hhc-chrome-metallic" x1="15%" y1="0%" x2="85%" y2="100%">
-            <stop offset="0%" stopColor="#FFFFFF" />
-            <stop offset="28%" stopColor="#D7D5DC" />
-            <stop offset="50%" stopColor="#2F2C33" />
-            <stop offset="74%" stopColor="#F7F0F2" />
-            <stop offset="100%" stopColor="#7E7A85" />
-          </linearGradient>
-
-          {/* 4 индивидуальные органические SVG clipPath-маски с живым морфингом */}
-          {ORGANIC_BLOBS.map((blob) => {
-            const isSelected = selectedDirections.includes(blob.id);
-            return (
-              <clipPath key={blob.clipId} id={blob.clipId}>
-                <motion.path
-                  initial={false}
-                  animate={{ d: isSelected ? blob.selectedPath : blob.defaultPath }}
-                  transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-                />
-              </clipPath>
-            );
-          })}
-        </defs>
-
-        {/* ==================== LAYER 1: FULL-BLEED MERGING HOT-PINK METABALL SURFACE ==================== */}
+        {/* ==================== LAYER 1: FULL-BLEED HOT-PINK LIQUID SURFACE ==================== */}
         <motion.g
-          filter="url(#hhc-pink-depth)"
           animate={
             isMorphingOut
-              ? { scale: 1.42, x: -45, y: -30 }
+              ? { scale: 1.25, x: -30, y: -20 }
               : { scale: 1, x: 0, y: 0 }
           }
-          transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
           style={{ transformOrigin: '330px 300px' }}
         >
-          {/* Metaball Goo Cluster — реальное слияние живых жидких сфер */}
-          <g filter="url(#hhc-metaball-goo)">
-            {/* Основное розовое жидкое тело, стекающее сверху-справа за границы экрана */}
-            <path
-              d="M 104 -60
-                 C 154 -4, 184 48, 186 98
-                 C 188 142, 224 152, 260 162
-                 C 304 174, 316 218, 294 252
-                 C 272 284, 232 298, 218 338
-                 C 202 384, 212 454, 232 496
-                 C 250 536, 274 548, 286 584
-                 C 296 614, 336 610, 368 576
-                 C 406 536, 444 510, 510 500
-                 L 510 -60 Z"
-              fill="url(#hhc-hot-pink-3d)"
-            />
+          {/* Векторная тень глубины под розовой волной */}
+          <path
+            transform="translate(0, 10)"
+            d="M 104 -60
+               C 154 -4, 184 48, 186 98
+               C 188 142, 224 152, 260 162
+               C 304 174, 316 218, 294 252
+               C 272 284, 232 298, 218 338
+               C 202 384, 212 454, 232 496
+               C 250 536, 274 548, 286 584
+               C 296 614, 336 610, 368 576
+               C 406 536, 444 510, 590 500
+               L 590 -60 Z"
+            fill="#8C0D4A"
+            opacity="0.18"
+          />
 
-            {/* Плавающая метасфера 1 — сливается с верхним розовым изгибом */}
-            <motion.circle
-              cx="278"
-              cy="196"
-              r="42"
-              fill="#F72585"
-              animate={{
-                cx: [278, 290, 272, 278],
-                cy: [196, 208, 188, 196],
-              }}
-              transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-            />
+          {/* Основное розовое жидкое тело, стекающее сверху-справа за границы экрана */}
+          <path
+            d="M 104 -60
+               C 154 -4, 184 48, 186 98
+               C 188 142, 224 152, 260 162
+               C 304 174, 316 218, 294 252
+               C 272 284, 232 298, 218 338
+               C 202 384, 212 454, 232 496
+               C 250 536, 274 548, 286 584
+               C 296 614, 336 610, 368 576
+               C 406 536, 444 510, 590 500
+               L 590 -60 Z"
+            fill="url(#hhc-d1-hot-pink-3d)"
+          />
 
-            {/* Плавающая метасфера 2 — мягкий перелив в центре между карточками */}
-            <motion.ellipse
-              cx="236"
-              cy="374"
-              rx="36"
-              ry="62"
-              fill="#F72585"
-              animate={{
-                cx: [236, 226, 242, 236],
-                cy: [374, 392, 366, 374],
-              }}
-              transition={{ duration: 9.2, repeat: Infinity, ease: 'easeInOut' }}
-            />
-
-            {/* Плавающая метасфера 3 — нижняя капля под «Пластикой и гибкостью» */}
-            <motion.circle
-              cx="304"
-              cy="552"
-              r="46"
-              fill="#F72585"
-              animate={{
-                cy: [552, 566, 546, 552],
-                cx: [304, 314, 298, 304],
-              }}
-              transition={{ duration: 7.4, repeat: Infinity, ease: 'easeInOut' }}
-            />
-          </g>
+          {/* Декоративные капли внутри розовой волны */}
+          <circle cx="278" cy="196" r="42" fill="#F72585" />
+          <ellipse cx="236" cy="374" rx="36" ry="62" fill="#F72585" />
+          <circle cx="304" cy="552" r="46" fill="#F72585" />
 
           {/* Глянцевые 3D-блики (Liquid Morphism Specular Highlights) */}
           <path
@@ -326,7 +238,7 @@ export const DirectionLiquidStep: React.FC<DirectionLiquidStepProps> = ({
             cy="196"
             rx="58"
             ry="28"
-            fill="url(#hhc-pink-sheen)"
+            fill="url(#hhc-d1-pink-sheen)"
             transform="rotate(-22 370 196)"
           />
         </motion.g>
@@ -335,10 +247,10 @@ export const DirectionLiquidStep: React.FC<DirectionLiquidStepProps> = ({
         <motion.g
           animate={
             isMorphingOut
-              ? { scale: 1.24, y: 20 }
+              ? { scale: 1.18, y: 16 }
               : { scale: 1, y: 0 }
           }
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
           style={{ transformOrigin: '215px 466px' }}
         >
           {/* Верхний правый чёрный жидкий угол (под счётчиком 1/7) */}
@@ -346,90 +258,45 @@ export const DirectionLiquidStep: React.FC<DirectionLiquidStepProps> = ({
             d="M 294 -50
                C 264 12, 264 78, 292 114
                C 318 148, 360 150, 392 120
-               C 416 96, 440 100, 510 124
-               L 510 -50 Z"
-            fill="url(#hhc-deep-black-gloss)"
+               C 416 96, 440 100, 590 124
+               L 590 -50 Z"
+            fill="url(#hhc-d1-black-gloss)"
           />
 
           {/* Скульптурная чёрная глянцевая капля внутри розовой волны */}
-          <motion.g
-            filter="url(#hhc-chrome-shadow)"
-            animate={{ y: [0, 3, 0], rotate: [0, 2, 0] }}
-            transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ transformOrigin: '258px 104px' }}
-          >
-            <path
-              d="M 244 76
-                 C 260 64, 278 76, 286 98
-                 C 294 120, 286 138, 266 132
-                 C 246 126, 224 108, 232 88
-                 C 235 81, 239 79, 244 76 Z"
-              fill="url(#hhc-deep-black-gloss)"
-            />
-            <path
-              d="M 246 84 C 256 78, 266 86, 271 98"
-              fill="none"
-              stroke="rgba(247,240,242,0.48)"
-              strokeWidth="2.8"
-              strokeLinecap="round"
-            />
-          </motion.g>
+          <GlossyBlackDrop prefix="hhc-d1" x={258} y={104} scale={1} rotate={0} />
 
           {/* Левая чёрная органическая масса, обнимающая форму «Техника и хореография» */}
           <path
-            d="M -70 282
+            d="M -160 282
                C 16 244, 152 246, 212 302
                C 260 348, 262 446, 204 494
-               C 146 540, 44 504, -70 578 Z"
-            fill="url(#hhc-deep-black-gloss)"
+               C 146 540, 44 504, -160 578 Z"
+            fill="url(#hhc-d1-black-gloss)"
           />
 
           {/* Нижняя правая чёрная масса, обнимающая «Подача и эмоции» */}
           <path
-            d="M 510 532
+            d="M 590 532
                C 402 520, 286 550, 238 626
                C 198 692, 228 796, 336 826
-               C 400 844, 456 836, 510 810 Z"
-            fill="url(#hhc-deep-black-gloss)"
+               C 400 844, 456 836, 590 810 Z"
+            fill="url(#hhc-d1-black-gloss)"
           />
 
           {/* Нижняя чёрная волна на весь низ экрана («Свой путь» + опора под «ДАЛЕЕ») */}
           <path
-            d="M -70 744
+            d="M -160 744
                C 26 704, 128 706, 178 750
                C 226 792, 268 828, 338 852
                C 386 868, 412 894, 428 990
-               L -70 990 Z"
-            fill="url(#hhc-deep-black-gloss)"
+               L -160 990 Z"
+            fill="url(#hhc-d1-black-gloss)"
           />
         </motion.g>
 
         {/* ==================== LAYER 3: 3D CHROME / SILVER Y2K STAR ACCENT ==================== */}
-        <motion.g
-          transform="translate(332, 180)"
-          filter="url(#hhc-chrome-shadow)"
-          animate={{
-            rotate: [-8, -1, -8],
-            scale: [1, 1.06, 1],
-          }}
-          transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-        >
-          <path
-            d="M 0 -42
-               C 4 -14, 12 -6, 40 -2
-               C 12 4, 4 12, 0 42
-               C -4 12, -12 4, -40 -2
-               C -12 -6, -4 -14, 0 -42 Z"
-            fill="url(#hhc-chrome-metallic)"
-          />
-          <path
-            d="M -20 -20 C -5 -5, 5 5, 20 20 M 20 -20 C 5 -5, -5 5, -20 20"
-            stroke="rgba(255,255,255,0.78)"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-          <circle cx="-3" cy="-4" r="3.6" fill="#FFFFFF" opacity="0.92" />
-        </motion.g>
+        <ChromeY2KStar prefix="hhc-d1" x={332} y={180} scale={1} baseRotate={-8} />
 
         {/* ==================== LAYER 4: 4 INTERACTIVE ORGANIC PHOTO-CLIPPED BLOBS ==================== */}
         {ORGANIC_BLOBS.map((blob, idx) => {
@@ -452,25 +319,19 @@ export const DirectionLiquidStep: React.FC<DirectionLiquidStepProps> = ({
                 isSelected ? ' — выбрано' : ''
               }`}
               className="cursor-pointer focus:outline-none"
-              initial={{ opacity: 0, scale: 0.92 }}
+              initial={{ opacity: 0, scale: 0.94 }}
               animate={
                 isMorphingOut
-                  ? { opacity: 0, scale: 1.08 }
+                  ? { opacity: 0, scale: 1.06 }
                   : {
                       opacity: 1,
-                      scale: isSelected ? 1.025 : 1,
-                      y: blob.ambientY,
+                      scale: isSelected ? 1.03 : 1,
                     }
               }
               whileTap={{ scale: 0.97 }}
               transition={{
-                opacity: { duration: 0.45, delay: idx * 0.06 },
-                scale: { type: 'spring', stiffness: 300, damping: 22 },
-                y: {
-                  duration: blob.ambientDuration,
-                  repeat: Infinity,
-                  ease: 'easeInOut',
-                },
+                opacity: { duration: 0.35, delay: idx * 0.04 },
+                scale: { type: 'spring', stiffness: 320, damping: 24 },
               }}
               style={{
                 transformOrigin: `${blob.imageBox.x + blob.imageBox.width / 2}px ${
@@ -479,12 +340,7 @@ export const DirectionLiquidStep: React.FC<DirectionLiquidStepProps> = ({
               }}
             >
               {/* Мягкая база-подложка внутри контура */}
-              <motion.path
-                initial={false}
-                animate={{ d: isSelected ? blob.selectedPath : blob.defaultPath }}
-                transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-                fill="#080808"
-              />
+              <path d={blob.defaultPath} fill="#080808" />
 
               {/* Фотография, органически встроенная в асимметричную SVG clipPath-маску */}
               <g clipPath={`url(#${blob.clipId})`}>
@@ -506,18 +362,22 @@ export const DirectionLiquidStep: React.FC<DirectionLiquidStepProps> = ({
                 />
               </g>
 
-              {/* Контур органической формы: при выборе — яркая светящаяся Hot Pink #F72585 обводка */}
-              <motion.path
-                initial={false}
-                animate={{
-                  d: isSelected ? blob.selectedPath : blob.defaultPath,
-                  strokeWidth: isSelected ? 5 : 1.2,
-                  strokeOpacity: isSelected ? 1 : 0.22,
-                }}
-                transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+              {/* Векторное свечение + контур органической формы при выборе */}
+              {isSelected && (
+                <path
+                  d={blob.defaultPath}
+                  fill="none"
+                  stroke="#F72585"
+                  strokeWidth="10"
+                  strokeOpacity="0.28"
+                />
+              )}
+              <path
+                d={blob.defaultPath}
                 fill="none"
                 stroke={isSelected ? '#F72585' : '#F7F0F2'}
-                filter={isSelected ? 'url(#hhc-selected-glow)' : undefined}
+                strokeWidth={isSelected ? 4.5 : 1.2}
+                strokeOpacity={isSelected ? 1 : 0.22}
               />
 
               {/* Интегрированный маркер направления прямо в теле органической формы */}
@@ -609,74 +469,76 @@ export const DirectionLiquidStep: React.FC<DirectionLiquidStepProps> = ({
         })}
 
         {/* ==================== LAYER 5: «ИЛИ ВЫБЕРИ СВОЙ ПУТЬ» ON BOTTOM-LEFT BLACK LIQUID WAVE ==================== */}
-        <motion.g
-          transform="translate(22, 748)"
-          onClick={() => setShowCustomPathSheet(true)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              setShowCustomPathSheet(true);
-            }
-          }}
-          tabIndex={0}
-          role="button"
-          aria-label="Или выбери свой путь"
-          className="cursor-pointer focus:outline-none"
-          whileTap={{ scale: 0.96 }}
-          animate={isMorphingOut ? { opacity: 0 } : { opacity: 1 }}
-        >
-          {/* Увеличенная сенсорная зона (>=48px) */}
-          <rect x="-8" y="-8" width="196" height="68" rx="16" fill="transparent" />
-
-          {/* Изящные 4-лучевые розово-серебряные звёздочки */}
-          <path
-            d="M 14 14 C 14.9 22, 16.5 23.6, 24.5 24.5 C 16.5 25.4, 14.9 27, 14 35 C 13.1 27, 11.5 25.4, 3.5 24.5 C 11.5 23.6, 13.1 22, 14 14 Z"
-            fill={hasCustomPath ? '#F72585' : 'none'}
-            stroke="#F72585"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M 27 4 C 27.5 8, 28.4 8.9, 32.5 9.4 C 28.4 9.9, 27.5 10.8, 27 14.8 C 26.5 10.8, 25.6 9.9, 21.5 9.4 C 25.6 8.9, 26.5 8, 27 4 Z"
-            fill="#F5DDE7"
-            opacity="0.88"
-          />
-
-          <text
-            x="40"
-            y="22"
-            fill="#F7F0F2"
-            fontFamily="Manrope, sans-serif"
-            fontWeight="700"
-            fontSize="14.5"
+        <g transform="translate(22, 748)">
+          <motion.g
+            onClick={() => setShowCustomPathSheet(true)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setShowCustomPathSheet(true);
+              }
+            }}
+            tabIndex={0}
+            role="button"
+            aria-label="Или выбери свой путь"
+            className="cursor-pointer focus:outline-none"
+            whileTap={{ scale: 0.96 }}
+            animate={isMorphingOut ? { opacity: 0 } : { opacity: 1 }}
+            style={{ transformOrigin: '90px 26px' }}
           >
-            <tspan x="40" dy="0">
-              {hasCustomPath ? 'Свой путь задан' : 'Или выбери'}
-            </tspan>
-            <tspan x="40" dy="18" fill={hasCustomPath ? '#F72585' : '#F7F0F2'}>
-              {hasCustomPath ? 'изменить запрос' : 'свой путь'}
-            </tspan>
-          </text>
+            {/* Увеличенная сенсорная зона (>=48px) */}
+            <rect x="-8" y="-8" width="196" height="68" rx="16" fill="transparent" />
 
-          {/* Изогнутая editorial стрелка */}
-          <path
-            d="M 132 36 C 146 39, 158 36, 169 29 M 161 27 L 170 29 L 165 37"
-            fill="none"
-            stroke={hasCustomPath ? '#F72585' : '#F7F0F2'}
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </motion.g>
+            {/* Изящные 4-лучевые розово-серебряные звёздочки */}
+            <path
+              d="M 14 14 C 14.9 22, 16.5 23.6, 24.5 24.5 C 16.5 25.4, 14.9 27, 14 35 C 13.1 27, 11.5 25.4, 3.5 24.5 C 11.5 23.6, 13.1 22, 14 14 Z"
+              fill={hasCustomPath ? '#F72585' : 'none'}
+              stroke="#F72585"
+              strokeWidth="1.5"
+            />
+            <path
+              d="M 27 4 C 27.5 8, 28.4 8.9, 32.5 9.4 C 28.4 9.9, 27.5 10.8, 27 14.8 C 26.5 10.8, 25.6 9.9, 21.5 9.4 C 25.6 8.9, 26.5 8, 27 4 Z"
+              fill="#F5DDE7"
+              opacity="0.88"
+            />
+
+            <text
+              x="40"
+              y="22"
+              fill="#F7F0F2"
+              fontFamily="Manrope, sans-serif"
+              fontWeight="700"
+              fontSize="14.5"
+            >
+              <tspan x="40" dy="0">
+                {hasCustomPath ? 'Свой путь задан' : 'Или выбери'}
+              </tspan>
+              <tspan x="40" dy="18" fill={hasCustomPath ? '#F72585' : '#F7F0F2'}>
+                {hasCustomPath ? 'изменить запрос' : 'свой путь'}
+              </tspan>
+            </text>
+
+            {/* Изогнутая editorial стрелка */}
+            <path
+              d="M 132 36 C 146 39, 158 36, 169 29 M 161 27 L 170 29 L 165 37"
+              fill="none"
+              stroke={hasCustomPath ? '#F72585' : '#F7F0F2'}
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </motion.g>
+        </g>
       </motion.svg>
 
       {/* ==================== TOP OVERLAY: LOGO, BACK, STEP COUNTER, HEADLINE (OVER ORGANIC CANVAS) ==================== */}
-      <div className="pointer-events-none relative z-20 px-5 pt-4 sm:pt-5">
+      <div className="pointer-events-none relative z-20 px-5 pt-safe sm:pt-5">
         <div className="flex items-start justify-between">
           <div className="pointer-events-auto flex items-start gap-2.5">
             <button
               type="button"
               onClick={onBack}
-              className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#080808]/10 text-[#080808] backdrop-blur-xs transition-colors hover:bg-[#080808]/18"
+              className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#080808]/12 text-[#080808] transition-colors hover:bg-[#080808]/18"
               aria-label="Вернуться назад"
             >
               <ArrowLeft className="h-4 w-4" />
@@ -753,7 +615,7 @@ export const DirectionLiquidStep: React.FC<DirectionLiquidStepProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-30 flex items-end bg-[#080808]/72 backdrop-blur-xs"
+            className="absolute inset-0 z-30 flex items-end bg-[#080808]/78"
             role="dialog"
             aria-modal="true"
             aria-label="Свой путь развития"
@@ -763,7 +625,7 @@ export const DirectionLiquidStep: React.FC<DirectionLiquidStepProps> = ({
               animate={{ y: 0 }}
               exit={{ y: 120 }}
               transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-              className="w-full rounded-t-[32px] bg-[#080808] p-5 text-[#F7F0F2] shadow-club-floating"
+              className="max-h-[85dvh] w-full overflow-y-auto overscroll-y-contain rounded-t-[32px] bg-[#080808] p-5 pb-safe text-[#F7F0F2] shadow-club-floating"
             >
               <div className="flex items-center justify-between gap-2">
                 <div>

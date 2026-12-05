@@ -86,8 +86,8 @@ export const LevelOrganicStep: React.FC<LevelOrganicStepProps> = ({
       {/* ==================== FULL-SCREEN ORGANIC METABALL CANVAS ==================== */}
       <svg
         viewBox="0 0 430 932"
-        preserveAspectRatio="xMidYMid meet"
-        className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+        preserveAspectRatio="xMidYMid slice"
+        className="pointer-events-none absolute inset-0 h-full w-full"
       >
         <OrganicSvgDefs prefix="hhc-l4">
           {/* Скульптурная органическая маска эмблемы уровня (правый верх) */}
@@ -96,42 +96,39 @@ export const LevelOrganicStep: React.FC<LevelOrganicStepProps> = ({
           </clipPath>
         </OrganicSvgDefs>
 
-        {/* LAYER 1: Диагональная Hot Pink metaball-аура, меняющая положение под уровень */}
+        {/* LAYER 1: Диагональная Hot Pink аура, меняющая положение под уровень */}
         <motion.g
-          filter="url(#hhc-l4-pink-depth)"
           animate={{ y: showcaseVisual.auraShift }}
           transition={{ type: 'spring', stiffness: 160, damping: 24 }}
         >
-          <g filter="url(#hhc-l4-goo)">
-            <path
-              d="M 164 -60
-                 L 510 -60
-                 L 510 472
-                 C 436 518, 356 468, 294 402
-                 C 234 338, 174 344, 114 396
-                 C 54 448, -14 484, -70 462
-                 L -70 304
-                 C 14 276, 86 276, 150 226
-                 C 214 176, 206 34, 164 -60 Z"
-              fill="url(#hhc-l4-hot-pink-3d)"
-            />
-            <motion.circle
-              cx="236"
-              cy="288"
-              r="52"
-              fill="#F72585"
-              animate={{ cx: [236, 252, 224, 236], cy: [288, 304, 278, 288] }}
-              transition={{ duration: 7.4, repeat: Infinity, ease: 'easeInOut' }}
-            />
-            <motion.circle
-              cx="56"
-              cy="412"
-              r="56"
-              fill="#F72585"
-              animate={{ cy: [412, 430, 400, 412] }}
-              transition={{ duration: 8.4, repeat: Infinity, ease: 'easeInOut' }}
-            />
-          </g>
+          <path
+            transform="translate(0, 10)"
+            d="M 164 -60
+               L 510 -60
+               L 510 472
+               C 436 518, 356 468, 294 402
+               C 234 338, 174 344, 114 396
+               C 54 448, -14 484, -70 462
+               L -70 304
+               C 14 276, 86 276, 150 226
+               C 214 176, 206 34, 164 -60 Z"
+            fill="#8C0D4A"
+            opacity="0.18"
+          />
+          <path
+            d="M 164 -60
+               L 510 -60
+               L 510 472
+               C 436 518, 356 468, 294 402
+               C 234 338, 174 344, 114 396
+               C 54 448, -14 484, -70 462
+               L -70 304
+               C 14 276, 86 276, 150 226
+               C 214 176, 206 34, 164 -60 Z"
+            fill="url(#hhc-l4-hot-pink-3d)"
+          />
+          <circle cx="236" cy="288" r="52" fill="#F72585" />
+          <circle cx="56" cy="412" r="56" fill="#F72585" />
           <path
             d="M 218 42 C 216 106, 204 166, 168 214"
             fill="none"
@@ -163,12 +160,11 @@ export const LevelOrganicStep: React.FC<LevelOrganicStepProps> = ({
         {levelViewMode !== 'choose' && (
           <motion.g
             key={showcaseLevel}
-            initial={{ opacity: 0, scale: 0.88 }}
-            animate={{ opacity: 1, scale: 1, y: [0, -4, 0] }}
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
             transition={{
-              opacity: { duration: 0.35 },
+              opacity: { duration: 0.3 },
               scale: { type: 'spring', stiffness: 260, damping: 22 },
-              y: { duration: 6.8, repeat: Infinity, ease: 'easeInOut' },
             }}
             style={{ transformOrigin: '344px 174px' }}
           >
@@ -189,9 +185,15 @@ export const LevelOrganicStep: React.FC<LevelOrganicStepProps> = ({
             <path
               d="M 326 62 C 392 50, 446 98, 444 172 C 442 246, 386 298, 318 286 C 254 274, 232 214, 246 146 C 258 88, 286 70, 326 62 Z"
               fill="none"
+              stroke="#F72585"
+              strokeWidth="9"
+              strokeOpacity="0.32"
+            />
+            <path
+              d="M 326 62 C 392 50, 446 98, 444 172 C 442 246, 386 298, 318 286 C 254 274, 232 214, 246 146 C 258 88, 286 70, 326 62 Z"
+              fill="none"
               stroke="#F7F0F2"
               strokeWidth="3"
-              filter="url(#hhc-l4-selected-glow)"
             />
           </motion.g>
         )}
@@ -212,7 +214,7 @@ export const LevelOrganicStep: React.FC<LevelOrganicStepProps> = ({
       />
 
       {/* ==================== MAIN CONTENT AREA ==================== */}
-      <div className="relative z-20 flex-1 overflow-y-auto px-5 pt-3 pb-2">
+      <div className="relative z-20 flex-1 overflow-y-auto overscroll-y-contain px-5 pt-3 pb-2">
         <AnimatePresence mode="wait">
           {/* ---------- MODE 1: АВТОМАТИЧЕСКИЙ РЕЗУЛЬТАТ ---------- */}
           {levelViewMode === 'result' && (
@@ -243,7 +245,7 @@ export const LevelOrganicStep: React.FC<LevelOrganicStepProps> = ({
               {/* Средний балл + визуальная шкала уровней 0–3.99 | 4–7.99 | 8–10 */}
               <div
                 style={{ borderRadius: '30px 18px 30px 18px' }}
-                className="border border-[#F7F0F2]/18 bg-[#080808]/84 p-4 backdrop-blur-md"
+                className="border border-[#F7F0F2]/18 bg-[#080808]/92 p-4"
               >
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-xs font-bold text-[#F5DDE7]/80">
@@ -382,10 +384,10 @@ export const LevelOrganicStep: React.FC<LevelOrganicStepProps> = ({
                       whileTap={{ scale: 0.98 }}
                       onClick={() => onPickManualLevel(lvl)}
                       style={{ borderRadius: vis.organicRadius }}
-                      className={`group flex w-full items-center gap-3.5 border-2 p-3 text-left backdrop-blur-md transition-all ${
+                      className={`group flex w-full items-center gap-3.5 border-2 p-3 text-left transition-colors ${
                         isAuto
-                          ? 'border-[#F72585] bg-[#080808]/88 text-[#F7F0F2] shadow-[0_8px_24px_rgba(247,37,133,0.34)]'
-                          : 'border-[#F7F0F2]/18 bg-[#080808]/78 text-[#F7F0F2] hover:border-[#F72585]'
+                          ? 'border-[#F72585] bg-[#080808]/92 text-[#F7F0F2] shadow-[0_8px_24px_rgba(247,37,133,0.34)]'
+                          : 'border-[#F7F0F2]/18 bg-[#080808]/88 text-[#F7F0F2] hover:border-[#F72585]'
                       }`}
                     >
                       {/* Органический фото-медальон уровня */}
@@ -448,7 +450,7 @@ export const LevelOrganicStep: React.FC<LevelOrganicStepProps> = ({
             >
               <div
                 style={{ borderRadius: '34px 20px 34px 20px' }}
-                className="border-2 border-[#F72585] bg-[#080808]/88 p-5 text-[#F7F0F2] shadow-[0_14px_34px_rgba(247,37,133,0.3)] backdrop-blur-md"
+                className="border-2 border-[#F72585] bg-[#080808]/92 p-5 text-[#F7F0F2] shadow-[0_14px_34px_rgba(247,37,133,0.3)]"
               >
                 <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F72585] text-[#F7F0F2]">
                   <SlidersHorizontal className="h-5 w-5" />
@@ -483,7 +485,7 @@ export const LevelOrganicStep: React.FC<LevelOrganicStepProps> = ({
       </div>
 
       {/* ==================== BOTTOM ACTIONS ==================== */}
-      <div className="relative z-20 px-5 pt-2 pb-6">
+      <div className="relative z-20 px-5 pt-2 pb-6 pb-safe">
         {levelViewMode === 'result' && (
           <div className="space-y-2">
             <motion.button

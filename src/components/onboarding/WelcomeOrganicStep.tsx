@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import {
@@ -31,11 +31,20 @@ export const WelcomeOrganicStep: React.FC<WelcomeOrganicStepProps> = ({
   onStart,
 }) => {
   const [isMorphingOut, setIsMorphingOut] = useState(false);
+  const startTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (startTimerRef.current !== null) {
+        window.clearTimeout(startTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleStart = () => {
     if (isMorphingOut) return;
     setIsMorphingOut(true);
-    window.setTimeout(() => onStart(), 320);
+    startTimerRef.current = window.setTimeout(() => onStart(), 200);
   };
 
   return (
@@ -43,11 +52,11 @@ export const WelcomeOrganicStep: React.FC<WelcomeOrganicStepProps> = ({
       {/* ==================== FULL-SCREEN ORGANIC METABALL CANVAS ==================== */}
       <motion.svg
         viewBox="0 0 430 932"
-        preserveAspectRatio="xMidYMid meet"
-        className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+        preserveAspectRatio="xMidYMid slice"
+        className="pointer-events-none absolute inset-0 h-full w-full"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.45 }}
+        transition={{ duration: 0.35 }}
       >
         <OrganicSvgDefs prefix="hhc-w0">
           {/* Гигантская органическая маска главного портрета */}
@@ -75,56 +84,44 @@ export const WelcomeOrganicStep: React.FC<WelcomeOrganicStepProps> = ({
           transition={{ duration: 0.36 }}
         />
 
-        {/* LAYER 2: Живая розовая metaball-река, обвивающая главный портрет */}
+        {/* LAYER 2: Живая розовая река, обвивающая главный портрет */}
         <motion.g
-          filter="url(#hhc-w0-pink-depth)"
-          animate={isMorphingOut ? { scale: 1.38, y: -30 } : { scale: 1, y: 0 }}
-          transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+          animate={isMorphingOut ? { scale: 1.24, y: -20 } : { scale: 1, y: 0 }}
+          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
           style={{ transformOrigin: '240px 420px' }}
         >
-          <g filter="url(#hhc-w0-goo)">
-            {/* Основной розовый перелив вдоль левого и нижнего края портрета */}
-            <path
-              d="M -70 198
-                 C 14 152, 74 206, 82 288
-                 C 90 364, 102 454, 174 494
-                 C 242 532, 344 496, 408 424
-                 C 448 380, 474 410, 510 472
-                 L 510 676
-                 C 440 704, 356 694, 294 648
-                 C 226 598, 152 574, 62 576
-                 C 2 578, -38 548, -70 508 Z"
-              fill="url(#hhc-w0-hot-pink-3d)"
-            />
+          <path
+            transform="translate(0, 10)"
+            d="M -70 198
+               C 14 152, 74 206, 82 288
+               C 90 364, 102 454, 174 494
+               C 242 532, 344 496, 408 424
+               C 448 380, 474 410, 510 472
+               L 510 676
+               C 440 704, 356 694, 294 648
+               C 226 598, 152 574, 62 576
+               C 2 578, -38 548, -70 508 Z"
+            fill="#8C0D4A"
+            opacity="0.18"
+          />
 
-            <motion.circle
-              cx="56"
-              cy="474"
-              r="46"
-              fill="#F72585"
-              animate={{ cx: [56, 72, 48, 56], cy: [474, 492, 462, 474] }}
-              transition={{ duration: 7.4, repeat: Infinity, ease: 'easeInOut' }}
-            />
+          {/* Основной розовый перелив вдоль левого и нижнего края портрета */}
+          <path
+            d="M -70 198
+               C 14 152, 74 206, 82 288
+               C 90 364, 102 454, 174 494
+               C 242 532, 344 496, 408 424
+               C 448 380, 474 410, 510 472
+               L 510 676
+               C 440 704, 356 694, 294 648
+               C 226 598, 152 574, 62 576
+               C 2 578, -38 548, -70 508 Z"
+            fill="url(#hhc-w0-hot-pink-3d)"
+          />
 
-            <motion.ellipse
-              cx="236"
-              cy="558"
-              rx="64"
-              ry="40"
-              fill="#F72585"
-              animate={{ cx: [236, 254, 224, 236], cy: [558, 546, 568, 558] }}
-              transition={{ duration: 8.6, repeat: Infinity, ease: 'easeInOut' }}
-            />
-
-            <motion.circle
-              cx="396"
-              cy="650"
-              r="42"
-              fill="#F72585"
-              animate={{ cy: [650, 668, 642, 650] }}
-              transition={{ duration: 6.8, repeat: Infinity, ease: 'easeInOut' }}
-            />
-          </g>
+          <circle cx="56" cy="474" r="46" fill="#F72585" />
+          <ellipse cx="236" cy="558" rx="64" ry="40" fill="#F72585" />
+          <circle cx="396" cy="650" r="42" fill="#F72585" />
 
           {/* Глянцевые 3D-блики */}
           <path
@@ -149,14 +146,10 @@ export const WelcomeOrganicStep: React.FC<WelcomeOrganicStepProps> = ({
           initial={{ scale: 0.96, opacity: 0 }}
           animate={
             isMorphingOut
-              ? { scale: 1.08, opacity: 0 }
-              : { scale: 1, opacity: 1, y: [0, -4, 0] }
+              ? { scale: 1.06, opacity: 0 }
+              : { scale: 1, opacity: 1 }
           }
-          transition={{
-            opacity: { duration: 0.5 },
-            scale: { duration: 0.55 },
-            y: { duration: 7.5, repeat: Infinity, ease: 'easeInOut' },
-          }}
+          transition={{ duration: 0.35 }}
           style={{ transformOrigin: '240px 280px' }}
         >
           <g clipPath="url(#hhc-w0-hero-mask)">
@@ -180,16 +173,14 @@ export const WelcomeOrganicStep: React.FC<WelcomeOrganicStepProps> = ({
 
         {/* LAYER 4: Вторичная органическая фото-капля (шпильки в розовом свете) */}
         <motion.g
-          initial={{ scale: 0.9, opacity: 0 }}
+          initial={{ scale: 0.92, opacity: 0 }}
           animate={
             isMorphingOut
-              ? { scale: 1.12, opacity: 0 }
-              : { scale: 1, opacity: 1, y: [0, 5, 0] }
+              ? { scale: 1.08, opacity: 0 }
+              : { scale: 1, opacity: 1 }
           }
-          transition={{
-            opacity: { duration: 0.55, delay: 0.08 },
-            y: { duration: 6.4, repeat: Infinity, ease: 'easeInOut' },
-          }}
+          transition={{ duration: 0.4, delay: 0.05 }}
+          style={{ transformOrigin: '356px 560px' }}
         >
           <g clipPath="url(#hhc-w0-heels-drop)">
             <image
@@ -205,8 +196,14 @@ export const WelcomeOrganicStep: React.FC<WelcomeOrganicStepProps> = ({
             d="M 332 456 C 392 444, 456 490, 454 562 C 452 630, 396 676, 332 666 C 272 656, 250 604, 262 544 C 272 492, 294 464, 332 456 Z"
             fill="none"
             stroke="#F72585"
+            strokeWidth="9"
+            strokeOpacity="0.32"
+          />
+          <path
+            d="M 332 456 C 392 444, 456 490, 454 562 C 452 630, 396 676, 332 666 C 272 656, 250 604, 262 544 C 272 492, 294 464, 332 456 Z"
+            fill="none"
+            stroke="#F72585"
             strokeWidth="3"
-            filter="url(#hhc-w0-selected-glow)"
           />
         </motion.g>
 
@@ -235,7 +232,7 @@ export const WelcomeOrganicStep: React.FC<WelcomeOrganicStepProps> = ({
       />
 
       {/* ==================== BOTTOM EDITORIAL HERO CONTENT ==================== */}
-      <div className="relative z-20 mt-auto px-5 pt-4 pb-6">
+      <div className="relative z-20 mt-auto px-5 pt-4 pb-6 pb-safe">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={isMorphingOut ? { opacity: 0, y: -12 } : { opacity: 1, y: 0 }}

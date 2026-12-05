@@ -59,8 +59,8 @@ export const DiagnosticVideoOrganicStep: React.FC<DiagnosticVideoOrganicStepProp
       {/* ==================== FULL-SCREEN ORGANIC METABALL CANVAS ==================== */}
       <svg
         viewBox="0 0 430 932"
-        preserveAspectRatio="xMidYMid meet"
-        className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+        preserveAspectRatio="xMidYMid slice"
+        className="pointer-events-none absolute inset-0 h-full w-full"
       >
         <OrganicSvgDefs prefix="hhc-v6">
           {/* Крупный органический кино-портал в верхней части экрана */}
@@ -80,36 +80,32 @@ export const DiagnosticVideoOrganicStep: React.FC<DiagnosticVideoOrganicStepProp
           </linearGradient>
         </OrganicSvgDefs>
 
-        {/* LAYER 1: Горяче-розовая metaball-волна, обтекающая сцену справа и снизу */}
-        <g filter="url(#hhc-v6-pink-depth)">
-          <g filter="url(#hhc-v6-goo)">
-            <path
-              d="M 510 218
-                 C 424 238, 386 306, 344 374
-                 C 304 438, 232 458, 174 494
-                 C 108 536, 42 544, -70 502
-                 L -70 676
-                 C 24 714, 126 672, 224 654
-                 C 324 636, 412 694, 510 662 Z"
-              fill="url(#hhc-v6-hot-pink-3d)"
-            />
-            <motion.circle
-              cx="88"
-              cy="562"
-              r="52"
-              fill="#F72585"
-              animate={{ cx: [88, 102, 76, 88], cy: [562, 578, 550, 562] }}
-              transition={{ duration: 7.8, repeat: Infinity, ease: 'easeInOut' }}
-            />
-            <motion.circle
-              cx="326"
-              cy="618"
-              r="54"
-              fill="#F72585"
-              animate={{ cy: [618, 636, 608, 618] }}
-              transition={{ duration: 6.8, repeat: Infinity, ease: 'easeInOut' }}
-            />
-          </g>
+        {/* LAYER 1: Горяче-розовая волна, обтекающая сцену справа и снизу */}
+        <g>
+          <path
+            transform="translate(0, 10)"
+            d="M 510 218
+               C 424 238, 386 306, 344 374
+               C 304 438, 232 458, 174 494
+               C 108 536, 42 544, -70 502
+               L -70 676
+               C 24 714, 126 672, 224 654
+               C 324 636, 412 694, 510 662 Z"
+            fill="#8C0D4A"
+            opacity="0.18"
+          />
+          <path
+            d="M 510 218
+               C 424 238, 386 306, 344 374
+               C 304 438, 232 458, 174 494
+               C 108 536, 42 544, -70 502
+               L -70 676
+               C 24 714, 126 672, 224 654
+               C 324 636, 412 694, 510 662 Z"
+            fill="url(#hhc-v6-hot-pink-3d)"
+          />
+          <circle cx="88" cy="562" r="52" fill="#F72585" />
+          <circle cx="326" cy="618" r="54" fill="#F72585" />
           <path
             d="M 30 536 C 98 552, 162 528, 220 492"
             fill="none"
@@ -120,10 +116,7 @@ export const DiagnosticVideoOrganicStep: React.FC<DiagnosticVideoOrganicStepProp
         </g>
 
         {/* LAYER 2: Верхняя сцена в органическом видоискателе */}
-        <motion.g
-          animate={{ y: [0, -3.5, 0] }}
-          transition={{ duration: 7.4, repeat: Infinity, ease: 'easeInOut' }}
-        >
+        <g>
           <g clipPath="url(#hhc-v6-stage)">
             <image
               href="/assets/onboarding/ready_dancer_bw.jpg"
@@ -141,13 +134,10 @@ export const DiagnosticVideoOrganicStep: React.FC<DiagnosticVideoOrganicStepProp
             stroke="rgba(247,240,242,0.34)"
             strokeWidth="2.2"
           />
-        </motion.g>
+        </g>
 
         {/* LAYER 3: Вторичная органическая капля — лаковые каблуки */}
-        <motion.g
-          animate={{ y: [0, 5, 0] }}
-          transition={{ duration: 6.6, repeat: Infinity, ease: 'easeInOut' }}
-        >
+        <g>
           <g clipPath="url(#hhc-v6-heel-drop)">
             <image
               href="/assets/onboarding/gloss_heel_dark.jpg"
@@ -165,7 +155,7 @@ export const DiagnosticVideoOrganicStep: React.FC<DiagnosticVideoOrganicStepProp
             strokeWidth="2.5"
             opacity="0.86"
           />
-        </motion.g>
+        </g>
 
         {/* LAYER 4: Нижняя глянцевая чёрная подложка для студии загрузки */}
         <path
@@ -192,9 +182,9 @@ export const DiagnosticVideoOrganicStep: React.FC<DiagnosticVideoOrganicStepProp
       />
 
       {/* ==================== MAIN CONTENT ==================== */}
-      <div className="relative z-20 flex flex-1 flex-col justify-end overflow-y-auto px-5 pt-6 pb-2">
+      <div className="relative z-20 flex flex-1 flex-col justify-end overflow-y-auto overscroll-y-contain px-5 pt-6 pb-2">
         <div className="max-w-[270px]">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#F7F0F2]/24 bg-[#080808]/70 px-3 py-1 backdrop-blur-xs">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#F7F0F2]/24 bg-[#080808]/88 px-3 py-1">
             <span className="h-2 w-2 rounded-full bg-[#F72585] shadow-[0_0_8px_#F72585]" />
             <span className="font-mono text-[10px] font-extrabold tracking-widest text-[#F7F0F2] uppercase">
               СТАРТОВАЯ ДИАГНОСТИКА
@@ -215,10 +205,10 @@ export const DiagnosticVideoOrganicStep: React.FC<DiagnosticVideoOrganicStepProp
         {/* Органический интерактивный портал видеозагрузки */}
         <div
           style={{ borderRadius: '32px 18px 30px 20px' }}
-          className={`mt-4 border-2 p-4 shadow-[0_14px_34px_rgba(8,8,8,0.45)] backdrop-blur-md transition-colors ${
+          className={`mt-4 border-2 p-4 shadow-[0_14px_34px_rgba(8,8,8,0.45)] transition-colors ${
             hasAttachment
               ? 'border-[#F72585] bg-[#F7F0F2] text-[#080808]'
-              : 'border-[#F7F0F2]/24 bg-[#F7F0F2]/96 text-[#080808]'
+              : 'border-[#F7F0F2]/24 bg-[#F7F0F2]/98 text-[#080808]'
           }`}
         >
           <button
@@ -299,7 +289,7 @@ export const DiagnosticVideoOrganicStep: React.FC<DiagnosticVideoOrganicStepProp
       </div>
 
       {/* ==================== BOTTOM CTA ==================== */}
-      <div className="relative z-20 space-y-2 px-5 pt-2 pb-6">
+      <div className="relative z-20 space-y-2 px-5 pt-2 pb-6 pb-safe">
         <motion.button
           type="button"
           whileTap={{ scale: 0.98 }}

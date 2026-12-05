@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight, Check } from 'lucide-react';
 import { ONBOARDING_GOALS } from '../../data/lessons';
@@ -49,11 +49,20 @@ export const GoalsOrganicStep: React.FC<GoalsOrganicStepProps> = ({
   onCancel,
 }) => {
   const [isMorphingOut, setIsMorphingOut] = useState(false);
+  const proceedTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (proceedTimerRef.current !== null) {
+        window.clearTimeout(proceedTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleProceed = () => {
     if (isMorphingOut) return;
     setIsMorphingOut(true);
-    window.setTimeout(() => onNext(), 320);
+    proceedTimerRef.current = window.setTimeout(() => onNext(), 200);
   };
 
   return (
@@ -61,11 +70,11 @@ export const GoalsOrganicStep: React.FC<GoalsOrganicStepProps> = ({
       {/* ==================== FULL-SCREEN ORGANIC METABALL CANVAS ==================== */}
       <motion.svg
         viewBox="0 0 430 932"
-        preserveAspectRatio="xMidYMid meet"
-        className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+        preserveAspectRatio="xMidYMid slice"
+        className="pointer-events-none absolute inset-0 h-full w-full"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.45 }}
+        transition={{ duration: 0.35 }}
       >
         <OrganicSvgDefs prefix="hhc-g2">
           {/* Органическая маска диско-шара (верхний правый край) */}
@@ -79,53 +88,36 @@ export const GoalsOrganicStep: React.FC<GoalsOrganicStepProps> = ({
           </clipPath>
         </OrganicSvgDefs>
 
-        {/* LAYER 1: Верхняя левая и центральная Hot Pink metaball-волна */}
+        {/* LAYER 1: Верхняя левая и центральная Hot Pink волна */}
         <motion.g
-          filter="url(#hhc-g2-pink-depth)"
-          animate={isMorphingOut ? { scale: 1.35, x: 40 } : { scale: 1, x: 0 }}
-          transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+          animate={isMorphingOut ? { scale: 1.24, x: 30 } : { scale: 1, x: 0 }}
+          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
           style={{ transformOrigin: '140px 260px' }}
         >
-          <g filter="url(#hhc-g2-goo)">
-            <path
-              d="M -70 -50
-                 L 246 -50
-                 C 214 14, 206 76, 166 116
-                 C 118 164, 52 162, 22 222
-                 C -6 280, 32 344, 58 408
-                 C 86 476, 46 558, -70 598 Z"
-              fill="url(#hhc-g2-hot-pink-3d)"
-            />
+          <path
+            transform="translate(0, 10)"
+            d="M -70 -50
+               L 246 -50
+               C 214 14, 206 76, 166 116
+               C 118 164, 52 162, 22 222
+               C -6 280, 32 344, 58 408
+               C 86 476, 46 558, -70 598 Z"
+            fill="#8C0D4A"
+            opacity="0.18"
+          />
+          <path
+            d="M -70 -50
+               L 246 -50
+               C 214 14, 206 76, 166 116
+               C 118 164, 52 162, 22 222
+               C -6 280, 32 344, 58 408
+               C 86 476, 46 558, -70 598 Z"
+            fill="url(#hhc-g2-hot-pink-3d)"
+          />
 
-            <motion.circle
-              cx="144"
-              cy="108"
-              r="44"
-              fill="#F72585"
-              animate={{ cx: [144, 158, 138, 144], cy: [108, 118, 98, 108] }}
-              transition={{ duration: 7.5, repeat: Infinity, ease: 'easeInOut' }}
-            />
-
-            <motion.ellipse
-              cx="36"
-              cy="392"
-              rx="42"
-              ry="58"
-              fill="#F72585"
-              animate={{ cx: [36, 48, 28, 36], cy: [392, 410, 382, 392] }}
-              transition={{ duration: 8.8, repeat: Infinity, ease: 'easeInOut' }}
-            />
-
-            {/* Правая нижняя розовая капля, перетекающая под чёрную волну */}
-            <motion.circle
-              cx="388"
-              cy="542"
-              r="58"
-              fill="#F72585"
-              animate={{ cy: [542, 560, 534, 542], cx: [388, 378, 396, 388] }}
-              transition={{ duration: 7.2, repeat: Infinity, ease: 'easeInOut' }}
-            />
-          </g>
+          <circle cx="144" cy="108" r="44" fill="#F72585" />
+          <ellipse cx="36" cy="392" rx="42" ry="58" fill="#F72585" />
+          <circle cx="388" cy="542" r="58" fill="#F72585" />
 
           {/* Глянцевые 3D-блики */}
           <path
@@ -169,10 +161,7 @@ export const GoalsOrganicStep: React.FC<GoalsOrganicStepProps> = ({
         </motion.g>
 
         {/* LAYER 3: Органическая фото-маска — Диско-шар */}
-        <motion.g
-          animate={{ y: [0, -5, 0] }}
-          transition={{ duration: 6.6, repeat: Infinity, ease: 'easeInOut' }}
-        >
+        <g>
           <path
             d="M 326 42 C 398 26, 468 74, 472 154 C 476 232, 414 298, 342 288 C 274 278, 242 220, 254 148 C 262 90, 282 52, 326 42 Z"
             fill="#080808"
@@ -194,13 +183,10 @@ export const GoalsOrganicStep: React.FC<GoalsOrganicStepProps> = ({
             strokeWidth="2.5"
             opacity="0.78"
           />
-        </motion.g>
+        </g>
 
         {/* LAYER 4: Органическая фото-маска — ч/б шпильки внизу слева */}
-        <motion.g
-          animate={{ y: [0, 4, 0] }}
-          transition={{ duration: 7.4, repeat: Infinity, ease: 'easeInOut' }}
-        >
+        <g>
           <g clipPath="url(#hhc-g2-legs)">
             <image
               href="/assets/onboarding/legs_bw.jpg"
@@ -217,7 +203,7 @@ export const GoalsOrganicStep: React.FC<GoalsOrganicStepProps> = ({
             stroke="rgba(247,240,242,0.55)"
             strokeWidth="2"
           />
-        </motion.g>
+        </g>
 
         {/* LAYER 5: Хромированные звёзды и чёрная капля */}
         <ChromeY2KStar prefix="hhc-g2" x={256} y={248} scale={0.86} baseRotate={10} />
@@ -236,7 +222,7 @@ export const GoalsOrganicStep: React.FC<GoalsOrganicStepProps> = ({
       />
 
       {/* ==================== HEADLINE & SCULPTED INTERACTIVE GOALS ==================== */}
-      <div className="relative z-20 flex flex-1 flex-col overflow-y-auto px-5 pt-4 pb-2">
+      <div className="relative z-20 flex flex-1 flex-col overflow-y-auto overscroll-y-contain px-5 pt-4 pb-2">
         <motion.div
           className="max-w-[238px]"
           initial={{ opacity: 0, y: 12 }}
@@ -286,7 +272,7 @@ export const GoalsOrganicStep: React.FC<GoalsOrganicStepProps> = ({
                 className={`group flex min-h-[54px] w-[calc(100%-24px)] items-center justify-between gap-3 border-2 px-4 py-3 text-left transition-colors ${shape.alignClass} ${
                   selected
                     ? 'border-[#F7F0F2] bg-[#F72585] text-[#F7F0F2] shadow-[0_10px_26px_rgba(247,37,133,0.42)]'
-                    : 'border-[#080808]/12 bg-[#F7F0F2]/94 text-[#080808] shadow-[0_6px_18px_rgba(8,8,8,0.08)] backdrop-blur-xs hover:border-[#080808]/35'
+                    : 'border-[#080808]/12 bg-[#F7F0F2]/96 text-[#080808] shadow-[0_6px_18px_rgba(8,8,8,0.08)] hover:border-[#080808]/35'
                 }`}
                 aria-pressed={selected}
               >
@@ -319,7 +305,7 @@ export const GoalsOrganicStep: React.FC<GoalsOrganicStepProps> = ({
       </div>
 
       {/* ==================== BOTTOM CTA ==================== */}
-      <div className="relative z-20 px-5 pt-2 pb-6">
+      <div className="relative z-20 px-5 pt-2 pb-6 pb-safe">
         <motion.button
           type="button"
           onClick={handleProceed}

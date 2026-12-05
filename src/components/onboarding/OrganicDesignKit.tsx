@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import { ArrowLeft, X } from 'lucide-react';
 
 /**
@@ -21,56 +20,11 @@ interface OrganicSvgDefsProps {
 }
 
 /**
- * Общие SVG-фильтры (Metaball Goo, 3D-тени, свечение) и глянцевые/хромированные градиенты.
- * Уникальный prefix исключает коллизии ID при одновременных переходах между экранами.
+ * Общие градиенты для глянцевых/хромированных поверхностей без тяжёлых SVG-фильтров.
+ * Уникальный prefix исключает коллизии ID при переходах между экранами.
  */
 export const OrganicSvgDefs: React.FC<OrganicSvgDefsProps> = ({ prefix, children }) => (
   <defs>
-    {/* Настоящий Metaball Goo Filter для живого слияния жидких форм */}
-    <filter id={`${prefix}-goo`} x="-25%" y="-25%" width="150%" height="150%">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="13" result="blur" />
-      <feColorMatrix
-        in="blur"
-        mode="matrix"
-        values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10"
-        result="goo"
-      />
-      <feComposite in="SourceGraphic" in2="goo" operator="atop" />
-    </filter>
-
-    {/* Объёмная тень под розовой жидкой поверхностью */}
-    <filter id={`${prefix}-pink-depth`} x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow
-        dx="0"
-        dy="12"
-        stdDeviation="14"
-        floodColor="#8C0D4A"
-        floodOpacity="0.28"
-      />
-    </filter>
-
-    {/* Глубокая тень для хромированных звёзд и глянцевых чёрных капель */}
-    <filter id={`${prefix}-chrome-shadow`} x="-40%" y="-40%" width="180%" height="180%">
-      <feDropShadow
-        dx="0"
-        dy="6"
-        stdDeviation="6"
-        floodColor="#080808"
-        floodOpacity="0.46"
-      />
-    </filter>
-
-    {/* Неоновое свечение выбранного объекта */}
-    <filter id={`${prefix}-selected-glow`} x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow
-        dx="0"
-        dy="0"
-        stdDeviation="8"
-        floodColor="#F72585"
-        floodOpacity="0.65"
-      />
-    </filter>
-
     {/* 3D Hot Pink градиент */}
     <radialGradient id={`${prefix}-hot-pink-3d`} cx="36%" cy="24%" r="76%">
       <stop offset="0%" stopColor="#FF5AA6" />
@@ -131,26 +85,31 @@ export const ChromeY2KStar: React.FC<ChromeY2KStarProps> = ({
   scale = 1,
   baseRotate = -6,
 }) => (
-  <g transform={`translate(${x}, ${y}) scale(${scale})`} filter={`url(#${prefix}-chrome-shadow)`}>
-    <motion.g
-      animate={{
-        rotate: [baseRotate, baseRotate + 8, baseRotate],
-        scale: [1, 1.07, 1],
-      }}
-      transition={{ duration: 5.8, repeat: Infinity, ease: 'easeInOut' }}
-    >
-      <path
-        d="M 0 -42 C 4 -14, 12 -6, 40 -2 C 12 4, 4 12, 0 42 C -4 12, -12 4, -40 -2 C -12 -6, -4 -14, 0 -42 Z"
-        fill={`url(#${prefix}-chrome)`}
-      />
-      <path
-        d="M -20 -20 C -5 -5, 5 5, 20 20 M 20 -20 C 5 -5, -5 5, -20 20"
-        stroke="rgba(255,255,255,0.78)"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-      <circle cx="-3" cy="-4" r="3.6" fill="#FFFFFF" opacity="0.92" />
-    </motion.g>
+  <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+    <g transform={`rotate(${baseRotate})`}>
+      <g
+        className="hhc-star-pulse"
+        style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+      >
+        <path
+          transform="translate(0, 5)"
+          d="M 0 -42 C 4 -14, 12 -6, 40 -2 C 12 4, 4 12, 0 42 C -4 12, -12 4, -40 -2 C -12 -6, -4 -14, 0 -42 Z"
+          fill="#080808"
+          opacity="0.32"
+        />
+        <path
+          d="M 0 -42 C 4 -14, 12 -6, 40 -2 C 12 4, 4 12, 0 42 C -4 12, -12 4, -40 -2 C -12 -6, -4 -14, 0 -42 Z"
+          fill={`url(#${prefix}-chrome)`}
+        />
+        <path
+          d="M -20 -20 C -5 -5, 5 5, 20 20 M 20 -20 C 5 -5, -5 5, -20 20"
+          stroke="rgba(255,255,255,0.78)"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        <circle cx="-3" cy="-4" r="3.6" fill="#FFFFFF" opacity="0.92" />
+      </g>
+    </g>
   </g>
 );
 
@@ -172,14 +131,17 @@ export const GlossyBlackDrop: React.FC<GlossyBlackDropProps> = ({
   scale = 1,
   rotate = 0,
 }) => (
-  <g
-    transform={`translate(${x}, ${y}) rotate(${rotate}) scale(${scale})`}
-    filter={`url(#${prefix}-chrome-shadow)`}
-  >
-    <motion.g
-      animate={{ y: [0, 3.5, 0], rotate: [0, 2.5, 0] }}
-      transition={{ duration: 6.4, repeat: Infinity, ease: 'easeInOut' }}
+  <g transform={`translate(${x}, ${y}) rotate(${rotate}) scale(${scale})`}>
+    <g
+      className="hhc-drop-float"
+      style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
     >
+      <path
+        transform="translate(0, 5)"
+        d="M -14 -28 C 2 -40, 20 -28, 28 -6 C 36 16, 28 34, 8 28 C -12 22, -34 4, -26 -16 C -23 -23, -19 -25, -14 -28 Z"
+        fill="#080808"
+        opacity="0.28"
+      />
       <path
         d="M -14 -28 C 2 -40, 20 -28, 28 -6 C 36 16, 28 34, 8 28 C -12 22, -34 4, -26 -16 C -23 -23, -19 -25, -14 -28 Z"
         fill={`url(#${prefix}-black-gloss)`}
@@ -191,7 +153,7 @@ export const GlossyBlackDrop: React.FC<GlossyBlackDropProps> = ({
         strokeWidth="2.8"
         strokeLinecap="round"
       />
-    </motion.g>
+    </g>
   </g>
 );
 
@@ -222,16 +184,16 @@ export const OrganicStepHeader: React.FC<OrganicStepHeaderProps> = ({
   const isLightCounter = counterTone === 'light';
 
   return (
-    <div className="pointer-events-none relative z-20 flex items-start justify-between px-5 pt-4 sm:pt-5">
+    <div className="pointer-events-none relative z-20 flex items-start justify-between px-5 pt-safe sm:pt-5">
       <div className="pointer-events-auto flex items-start gap-2.5">
         {showBack && onBack && (
           <button
             type="button"
             onClick={onBack}
-            className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full backdrop-blur-xs transition-colors ${
+            className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors ${
               isLightLogo
-                ? 'bg-[#F7F0F2]/16 text-[#F7F0F2] hover:bg-[#F7F0F2]/26'
-                : 'bg-[#080808]/10 text-[#080808] hover:bg-[#080808]/18'
+                ? 'bg-[#F7F0F2]/20 text-[#F7F0F2] hover:bg-[#F7F0F2]/28'
+                : 'bg-[#080808]/12 text-[#080808] hover:bg-[#080808]/18'
             }`}
             aria-label="Вернуться назад"
           >
@@ -294,7 +256,7 @@ export const OrganicScreenShell: React.FC<OrganicScreenShellProps> = ({
 }) => (
   <div className="flex min-h-[100dvh] items-center justify-center bg-[#080808] sm:bg-[#E8E0DC] sm:p-5">
     <div
-      className="relative flex h-[100dvh] min-h-[680px] w-full max-w-[440px] flex-col overflow-hidden select-none sm:h-[860px] sm:min-h-[820px] sm:rounded-[36px] sm:shadow-club-floating"
+      className="relative flex h-[100dvh] min-h-0 w-full max-w-[440px] flex-col overflow-hidden select-none sm:h-[860px] sm:min-h-[820px] sm:rounded-[36px] sm:shadow-club-floating"
       style={{ background: backgroundStyle }}
     >
       {children}

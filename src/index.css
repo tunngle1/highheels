@@ -39,6 +39,7 @@ body {
   color: #111111;
   font-family: var(--font-sans);
   overflow-x: hidden;
+  overscroll-behavior-y: none;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -76,8 +77,42 @@ body {
   background-size: 14px 14px;
 }
 
+.pt-safe {
+  padding-top: max(1rem, env(safe-area-inset-top));
+}
+
 .pb-safe {
-  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+@keyframes hhcStarPulse {
+  0%,
+  100% {
+    transform: rotate(-6deg) scale(1);
+  }
+  50% {
+    transform: rotate(2deg) scale(1.06);
+  }
+}
+
+@keyframes hhcDropFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, 3px, 0) rotate(2deg);
+  }
+}
+
+.hhc-star-pulse {
+  animation: hhcStarPulse 5.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.hhc-drop-float {
+  animation: hhcDropFloat 6.4s ease-in-out infinite;
+  will-change: transform;
 }
 
 /* Custom horizontal scrollbars hidden cleanly */
@@ -97,13 +132,14 @@ input[type="range"].club-slider {
   border-radius: 999px;
   background: #E7DFE2;
   outline: none;
+  touch-action: pan-y;
 }
 
 input[type="range"].club-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border-radius: 999px;
   background: #111111;
   border: 3px solid #F20A83;

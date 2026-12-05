@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { Check } from 'lucide-react';
 import { GOAL_12_WEEKS_TEMPLATES } from '../../data/lessons';
@@ -48,11 +48,20 @@ export const Goal12WeeksOrganicStep: React.FC<Goal12WeeksOrganicStepProps> = ({
   onCancel,
 }) => {
   const [isMorphingOut, setIsMorphingOut] = useState(false);
+  const proceedTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (proceedTimerRef.current !== null) {
+        window.clearTimeout(proceedTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleProceed = () => {
     if (isMorphingOut) return;
     setIsMorphingOut(true);
-    window.setTimeout(() => onNext(), 320);
+    proceedTimerRef.current = window.setTimeout(() => onNext(), 200);
   };
 
   return (
@@ -60,11 +69,11 @@ export const Goal12WeeksOrganicStep: React.FC<Goal12WeeksOrganicStepProps> = ({
       {/* ==================== FULL-SCREEN ORGANIC METABALL CANVAS ==================== */}
       <motion.svg
         viewBox="0 0 430 932"
-        preserveAspectRatio="xMidYMid meet"
-        className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+        preserveAspectRatio="xMidYMid slice"
+        className="pointer-events-none absolute inset-0 h-full w-full"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.45 }}
+        transition={{ duration: 0.35 }}
       >
         <OrganicSvgDefs prefix="hhc-g5">
           {/* Широкая органическая маска сценических шпилек (верхний правый фланг) */}
@@ -73,41 +82,36 @@ export const Goal12WeeksOrganicStep: React.FC<Goal12WeeksOrganicStepProps> = ({
           </clipPath>
         </OrganicSvgDefs>
 
-        {/* LAYER 1: Верхний полный розовый metaball-поток, стекающий каплями вниз */}
+        {/* LAYER 1: Верхний полный розовый поток, стекающий каплями вниз */}
         <motion.g
-          filter="url(#hhc-g5-pink-depth)"
-          animate={isMorphingOut ? { scale: 1.32, y: 30 } : { scale: 1, y: 0 }}
-          transition={{ duration: 0.38 }}
+          animate={isMorphingOut ? { scale: 1.24, y: 20 } : { scale: 1, y: 0 }}
+          transition={{ duration: 0.25 }}
           style={{ transformOrigin: '215px 180px' }}
         >
-          <g filter="url(#hhc-g5-goo)">
-            <path
-              d="M -70 -60
-                 L 510 -60
-                 L 510 302
-                 C 442 344, 376 332, 326 286
-                 C 278 242, 228 244, 174 288
-                 C 122 330, 52 356, 8 310
-                 C -26 274, -46 274, -70 302 Z"
-              fill="url(#hhc-g5-hot-pink-3d)"
-            />
-            <motion.circle
-              cx="94"
-              cy="318"
-              r="42"
-              fill="#F72585"
-              animate={{ cy: [318, 336, 308, 318], cx: [94, 102, 86, 94] }}
-              transition={{ duration: 7.4, repeat: Infinity, ease: 'easeInOut' }}
-            />
-            <motion.circle
-              cx="388"
-              cy="316"
-              r="48"
-              fill="#F72585"
-              animate={{ cy: [316, 334, 306, 316] }}
-              transition={{ duration: 8.2, repeat: Infinity, ease: 'easeInOut' }}
-            />
-          </g>
+          <path
+            transform="translate(0, 10)"
+            d="M -70 -60
+               L 510 -60
+               L 510 302
+               C 442 344, 376 332, 326 286
+               C 278 242, 228 244, 174 288
+               C 122 330, 52 356, 8 310
+               C -26 274, -46 274, -70 302 Z"
+            fill="#8C0D4A"
+            opacity="0.18"
+          />
+          <path
+            d="M -70 -60
+               L 510 -60
+               L 510 302
+               C 442 344, 376 332, 326 286
+               C 278 242, 228 244, 174 288
+               C 122 330, 52 356, 8 310
+               C -26 274, -46 274, -70 302 Z"
+            fill="url(#hhc-g5-hot-pink-3d)"
+          />
+          <circle cx="94" cy="318" r="42" fill="#F72585" />
+          <circle cx="388" cy="316" r="48" fill="#F72585" />
 
           {/* Глянцевые блики */}
           <path
@@ -137,10 +141,7 @@ export const Goal12WeeksOrganicStep: React.FC<Goal12WeeksOrganicStepProps> = ({
         />
 
         {/* LAYER 3: Фото-маска сценических каблуков в верхнем правом углу */}
-        <motion.g
-          animate={{ y: [0, -4, 0] }}
-          transition={{ duration: 6.8, repeat: Infinity, ease: 'easeInOut' }}
-        >
+        <g>
           <path
             d="M 276 82 C 352 54, 444 74, 464 148 C 482 214, 426 286, 344 282 C 266 278, 224 232, 232 162 C 238 118, 250 92, 276 82 Z"
             fill="#080808"
@@ -162,7 +163,7 @@ export const Goal12WeeksOrganicStep: React.FC<Goal12WeeksOrganicStepProps> = ({
             strokeWidth="2.5"
             opacity="0.82"
           />
-        </motion.g>
+        </g>
 
         {/* LAYER 4: Хромированные звёзды и глянцевая чёрная капля */}
         <ChromeY2KStar prefix="hhc-g5" x={236} y={248} scale={0.86} baseRotate={12} />
@@ -181,7 +182,7 @@ export const Goal12WeeksOrganicStep: React.FC<Goal12WeeksOrganicStepProps> = ({
       />
 
       {/* ==================== MAIN CONTENT ==================== */}
-      <div className="relative z-20 flex flex-1 flex-col overflow-y-auto px-5 pt-3 pb-2">
+      <div className="relative z-20 flex flex-1 flex-col overflow-y-auto overscroll-y-contain px-5 pt-3 pb-2">
         <motion.div
           className="max-w-[235px]"
           initial={{ opacity: 0, y: 10 }}
@@ -201,7 +202,7 @@ export const Goal12WeeksOrganicStep: React.FC<Goal12WeeksOrganicStepProps> = ({
         {/* Скульптурный редактор главной цели */}
         <div
           style={{ borderRadius: '30px 18px 32px 20px' }}
-          className="mt-5 border-2 border-[#080808] bg-[#F7F0F2]/96 p-4 text-[#080808] shadow-[0_14px_32px_rgba(8,8,8,0.16)] backdrop-blur-xs"
+          className="mt-5 border-2 border-[#080808] bg-[#F7F0F2]/98 p-4 text-[#080808] shadow-[0_14px_32px_rgba(8,8,8,0.16)]"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="font-display text-[20px] uppercase text-[#080808]">
@@ -232,7 +233,7 @@ export const Goal12WeeksOrganicStep: React.FC<Goal12WeeksOrganicStepProps> = ({
                   whileTap={{ scale: 0.98 }}
                   onClick={() => onChangeGoal(tpl)}
                   style={{ borderRadius: TEMPLATE_RADII[idx % TEMPLATE_RADII.length] }}
-                  className={`flex min-h-[44px] w-full items-center justify-between gap-2.5 border-2 px-3.5 py-2 text-left text-[11.5px] font-extrabold transition-all ${
+                  className={`flex min-h-[44px] w-full items-center justify-between gap-2.5 border-2 px-3.5 py-2 text-left text-[11.5px] font-extrabold transition-colors ${
                     active
                       ? 'border-[#F7F0F2] bg-[#F72585] text-[#F7F0F2] shadow-[0_6px_18px_rgba(247,37,133,0.38)]'
                       : 'border-[#080808]/10 bg-[#F5DDE7]/55 text-[#080808] hover:border-[#080808]/35'
@@ -256,7 +257,7 @@ export const Goal12WeeksOrganicStep: React.FC<Goal12WeeksOrganicStepProps> = ({
       </div>
 
       {/* ==================== BOTTOM CTA ==================== */}
-      <div className="relative z-20 px-5 pt-2 pb-6">
+      <div className="relative z-20 px-5 pt-2 pb-6 pb-safe">
         <motion.button
           type="button"
           onClick={handleProceed}

@@ -89,8 +89,8 @@ export const SkillsOrganicStep: React.FC<SkillsOrganicStepProps> = ({
       {/* ==================== FULL-SCREEN ORGANIC METABALL CANVAS ==================== */}
       <svg
         viewBox="0 0 430 932"
-        preserveAspectRatio="xMidYMid meet"
-        className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+        preserveAspectRatio="xMidYMid slice"
+        className="pointer-events-none absolute inset-0 h-full w-full"
       >
         <OrganicSvgDefs prefix="hhc-s3">
           {/* Вытянутая асимметричная маска танцовщицы в верхнем правом углу */}
@@ -99,37 +99,34 @@ export const SkillsOrganicStep: React.FC<SkillsOrganicStepProps> = ({
           </clipPath>
         </OrganicSvgDefs>
 
-        {/* LAYER 1: Вертикальный правый розовый metaball-хребет */}
-        <g filter="url(#hhc-s3-pink-depth)">
-          <g filter="url(#hhc-s3-goo)">
-            <path
-              d="M 278 -50
-                 L 510 -50
-                 L 510 990
-                 L 322 990
-                 C 356 896, 396 814, 378 724
-                 C 360 636, 326 576, 358 486
-                 C 386 406, 336 336, 286 254
-                 C 242 182, 244 64, 278 -50 Z"
-              fill="url(#hhc-s3-hot-pink-3d)"
-            />
-            <motion.circle
-              cx="352"
-              cy="414"
-              r="46"
-              fill="#F72585"
-              animate={{ cx: [352, 338, 360, 352], cy: [414, 434, 404, 414] }}
-              transition={{ duration: 8.2, repeat: Infinity, ease: 'easeInOut' }}
-            />
-            <motion.circle
-              cx="372"
-              cy="696"
-              r="52"
-              fill="#F72585"
-              animate={{ cx: [372, 358, 380, 372], cy: [696, 718, 684, 696] }}
-              transition={{ duration: 7.4, repeat: Infinity, ease: 'easeInOut' }}
-            />
-          </g>
+        {/* LAYER 1: Вертикальный правый розовый хребет */}
+        <g>
+          <path
+            transform="translate(0, 10)"
+            d="M 278 -50
+               L 510 -50
+               L 510 990
+               L 322 990
+               C 356 896, 396 814, 378 724
+               C 360 636, 326 576, 358 486
+               C 386 406, 336 336, 286 254
+               C 242 182, 244 64, 278 -50 Z"
+            fill="#8C0D4A"
+            opacity="0.18"
+          />
+          <path
+            d="M 278 -50
+               L 510 -50
+               L 510 990
+               L 322 990
+               C 356 896, 396 814, 378 724
+               C 360 636, 326 576, 358 486
+               C 386 406, 336 336, 286 254
+               C 242 182, 244 64, 278 -50 Z"
+            fill="url(#hhc-s3-hot-pink-3d)"
+          />
+          <circle cx="352" cy="414" r="46" fill="#F72585" />
+          <circle cx="372" cy="696" r="52" fill="#F72585" />
           <path
             d="M 284 166 C 304 230, 350 286, 366 364"
             fill="none"
@@ -156,10 +153,7 @@ export const SkillsOrganicStep: React.FC<SkillsOrganicStepProps> = ({
         />
 
         {/* LAYER 3: Органическая фото-маска танцовщицы справа сверху */}
-        <motion.g
-          animate={{ y: [0, -4, 0] }}
-          transition={{ duration: 7.2, repeat: Infinity, ease: 'easeInOut' }}
-        >
+        <g>
           <path
             d="M 334 52 C 398 44, 456 96, 454 184 C 452 266, 398 336, 336 322 C 282 310, 266 244, 276 168 C 284 102, 298 56, 334 52 Z"
             fill="#080808"
@@ -181,7 +175,7 @@ export const SkillsOrganicStep: React.FC<SkillsOrganicStepProps> = ({
             strokeWidth="2.2"
             opacity="0.72"
           />
-        </motion.g>
+        </g>
 
         {/* LAYER 4: Хромированные акценты */}
         <ChromeY2KStar prefix="hhc-s3" x={262} y={136} scale={0.78} baseRotate={-12} />
@@ -213,7 +207,7 @@ export const SkillsOrganicStep: React.FC<SkillsOrganicStepProps> = ({
         </div>
 
         {/* Компактная шкала-легенда 0 / 5 / 10 + прогресс */}
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-full border border-[#080808]/12 bg-[#F7F0F2]/95 px-3.5 py-1.5 text-[10.5px] font-bold text-[#080808] shadow-xs backdrop-blur-xs">
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-full border border-[#080808]/12 bg-[#F7F0F2]/96 px-3.5 py-1.5 text-[10.5px] font-bold text-[#080808] shadow-xs">
           <span>
             <strong className="font-mono text-[#F72585]">0</strong> нет опыта ·{' '}
             <strong className="font-mono text-[#F72585]">5</strong> база ·{' '}
@@ -236,7 +230,7 @@ export const SkillsOrganicStep: React.FC<SkillsOrganicStepProps> = ({
       </div>
 
       {/* ==================== 6 SCULPTED LIQUID SKILL METERS ==================== */}
-      <div className="relative z-20 flex-1 space-y-2.5 overflow-y-auto px-5 py-2">
+      <div className="relative z-20 flex-1 space-y-2.5 overflow-y-auto overscroll-y-contain px-5 py-2">
         {SKILLS.map((skill, idx) => {
           const Icon = SKILL_ICONS[skill.id];
           const val = draftScores[skill.id];
@@ -252,7 +246,7 @@ export const SkillsOrganicStep: React.FC<SkillsOrganicStepProps> = ({
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: idx * 0.04 }}
               style={{ borderRadius: organicRadius }}
-              className={`relative overflow-hidden border-2 px-3.5 py-2.5 transition-all ${
+              className={`relative overflow-hidden border-2 px-3.5 py-2.5 transition-colors ${
                 isRated
                   ? 'border-[#080808] bg-[#080808]/92 text-[#F7F0F2] shadow-[0_8px_22px_rgba(8,8,8,0.22)]'
                   : 'border-[#080808]/14 bg-[#F7F0F2]/94 text-[#080808] shadow-[0_4px_14px_rgba(8,8,8,0.06)]'
@@ -261,11 +255,12 @@ export const SkillsOrganicStep: React.FC<SkillsOrganicStepProps> = ({
               {/* Живая жидкая розовая волна-заполнение внутри капсулы пропорционально оценке */}
               {isRated && (
                 <motion.div
-                  className="pointer-events-none absolute inset-y-0 left-0 opacity-24"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-full opacity-24"
                   initial={false}
-                  animate={{ width: `${fillPercent}%` }}
+                  animate={{ scaleX: fillPercent / 100 }}
                   transition={{ type: 'spring', stiffness: 260, damping: 26 }}
                   style={{
+                    transformOrigin: 'left center',
                     background:
                       'linear-gradient(90deg, rgba(247,37,133,0.95) 0%, rgba(255,90,166,0.75) 85%, rgba(247,37,133,0) 100%)',
                   }}
@@ -378,7 +373,7 @@ export const SkillsOrganicStep: React.FC<SkillsOrganicStepProps> = ({
       </div>
 
       {/* ==================== BOTTOM CTA ON BLACK WAVE ==================== */}
-      <div className="relative z-20 px-5 pt-2 pb-6">
+      <div className="relative z-20 px-5 pt-2 pb-6 pb-safe">
         <motion.button
           type="button"
           disabled={!allSixRated || evaluatingLevel}
